@@ -1,7 +1,12 @@
 import type { Metadata } from "next";
 import { PageHero } from "@/components/SiteShell";
 
-export const metadata: Metadata = { title: "Privacy Policy" };
+export const metadata: Metadata = {
+  title: "Privacy Policy | Alpha Nation",
+  description:
+    "Read how Alpha Nation collects, uses, protects, retains and shares information submitted through its U.S. insurance inquiry and appointment forms.",
+  alternates: { canonical: "/privacy" },
+};
 
 export default function PrivacyPage() {
   return <>
