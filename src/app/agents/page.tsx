@@ -2,7 +2,11 @@ import type { Metadata } from "next";
 import { PageHero } from "@/components/SiteShell";
 import Link from "next/link";
 
-export const metadata: Metadata = { title: "Licensed Insurance Professional Coordination", description: "Learn how Alpha Nation reviews your state and coverage request before coordinating with an appropriately licensed insurance professional." };
+export const metadata: Metadata = {
+  title: "Insurance Professional Coordination | Alpha Nation",
+  description: "Learn how Alpha Nation reviews your state and coverage request before coordinating with an appropriately licensed insurance professional.",
+  alternates: { canonical: "/agents" },
+};
 
 export default function AgentsPage() {
   return <>
