@@ -8,6 +8,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     { path: "/quote", priority: 0.9 },
     { path: "/request-appointment", priority: 0.85 },
     { path: "/life-insurance", priority: 0.8 },
+    { path: "/family-life-insurance-needs", priority: 0.75 },
     { path: "/final-expense", priority: 0.8 },
     { path: "/burial-insurance-cost", priority: 0.75 },
     { path: "/term-life", priority: 0.8 },
