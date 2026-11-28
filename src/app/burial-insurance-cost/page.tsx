@@ -132,6 +132,19 @@ export default function BurialInsuranceCostPage() {
           <h3>Can I get a personal price from an online example?</h3>
           <p>No. An advertised example is not a personal quote or approval. An insurer or properly licensed professional must confirm product availability, application requirements and the premium for your circumstances.</p>
 
+          <h2>Independent life insurance resources</h2>
+          <p>
+            Use independent consumer resources to learn about policy features and verify insurance information. These resources are provided by the National Association of Insurance Commissioners (NAIC), an organization of U.S. state insurance regulators.
+          </p>
+          <ul>
+            <li><a href="https://content.naic.org/sites/default/files/publication-lig-lp-consumer-life.pdf" target="_blank" rel="noopener noreferrer">NAIC Life Insurance Buyer’s Guide</a> — explains questions to consider when comparing life insurance and reviewing an existing policy.</li>
+            <li><a href="https://content.naic.org/state-insurance-departments" target="_blank" rel="noopener noreferrer">Find your state insurance department</a> — contact your state regulator for consumer assistance and information about licensing.</li>
+            <li><a href="https://content.naic.org/consumer_life_co_locator.htm" target="_blank" rel="noopener noreferrer">NAIC Consumer Life Company Locator</a> — guidance for finding the insurer that services an existing life insurance policy.</li>
+          </ul>
+          <p>
+            These resources provide general consumer information. They do not endorse Alpha Nation or any specific policy, insurer or insurance professional.
+          </p>
+
           <h2>Compare options with the right information</h2>
           <p>
             Alpha Nation provides general insurance information and helps route requests for follow-up. A request through this website is not an application, approval or quote. A properly licensed professional must confirm state availability and explain the products they are authorized to discuss. The insurer determines eligibility, final pricing and coverage under its application and underwriting process.
