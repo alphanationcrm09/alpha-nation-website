@@ -38,5 +38,15 @@ export default function Page(){
     ]}
   />
     <section className="section"><div className="wrap"><div className="section-heading"><p className="eyebrow">HOMEOWNERS INSURANCE RESOURCE</p><h2>Read the detailed homeowners insurance guide.</h2><p className="lead">Explore coverage limits, deductibles, replacement cost, exclusions and questions to ask before choosing a policy.</p><Link className="button" href="/homeowners-insurance-guide">Read the homeowners insurance guide ↗</Link></div></div></section>
+    <section className="section"><div className="wrap">
+      <div className="section-heading"><p className="eyebrow">INDEPENDENT CONSUMER RESOURCES</p><h2>Explore trusted homeowners insurance information.</h2><p className="lead">Review independent guidance about policy coverage, exclusions, flood protection and state insurance departments.</p></div>
+      <div className="an-tool-grid">
+        <article className="an-tool-card"><h3>NAIC Homeowners Insurance Consumer Guide</h3><p>Learn about common homeowners coverages, deductibles, exclusions and questions to consider when shopping for a policy.</p><a href="https://content.naic.org/consumer/homeowners-insurance.htm" target="_blank" rel="noopener noreferrer">Read the NAIC consumer guide ↗</a></article>
+        <article className="an-tool-card"><h3>A Consumer’s Guide to Home Insurance</h3><p>Review the NAIC guide to homeowners policy types and the differences in covered causes of loss.</p><a href="https://content.naic.org/sites/default/files/publication-hoi-pp-consumer-homeowners.pdf" target="_blank" rel="noopener noreferrer">Read the home insurance guide (PDF) ↗</a></article>
+        <article className="an-tool-card"><h3>NAIC Flood Insurance Information</h3><p>Understand why flood protection is generally separate from standard homeowners coverage and what questions to ask.</p><a href="https://content.naic.org/consumer/flood-insurance.htm" target="_blank" rel="noopener noreferrer">Review flood insurance information ↗</a></article>
+        <article className="an-tool-card"><h3>State insurance departments</h3><p>Find your state insurance department for local consumer information and assistance.</p><a href="https://content.naic.org/state-insurance-departments" target="_blank" rel="noopener noreferrer">Find your state insurance department ↗</a></article>
+      </div>
+      <p className="small-note">These are independent consumer resources. Their inclusion does not mean the NAIC endorses Alpha Nation, any insurer, policy or professional. Coverage terms and availability vary by policy and state.</p>
+    </div></section>
   </>;
 }
