@@ -29,6 +29,7 @@ export default function QuoteJourney() {
   const [customCoverage,setCustomCoverage]=useState("");
   const [coverageOptions,setCoverageOptions]=useState<CoverageOption[]>(fallbackCoverageOptions);
   const requiresCoverageAmount = !["Medicare", "ACA Health Insurance", "Auto Insurance", "Home Insurance"].includes(product);
+  const requiresAgeRange = !["Medicare", "ACA Health Insurance", "Auto Insurance", "Home Insurance"].includes(product);
   const [busy,setBusy]=useState(false);
   const [message,setMessage]=useState("");
   const [states,setStates]=useState<StateOption[]>([]);
@@ -75,13 +76,13 @@ export default function QuoteJourney() {
     const email=String(data.get("email")||"").trim();
     const zip=String(data.get("zip")||"").trim();
     const coverageLabel=selectedCoverageLabel();
-    if(name.length<2||phone.length<7||!state||!ageBand||!product) return setMessage("Complete the required details before continuing.");
+    if(name.length<2||phone.length<7||!state||(requiresAgeRange&&!ageBand)||!product) return setMessage("Complete the required details before continuing.");
     if(requiresCoverageAmount&&!coverageLabel) return setMessage("Enter a valid coverage amount between $2,000 and $1,000,000.");
     setBusy(true);setMessage("Sending your request…");
     try {
       const response=await fetch("/api/inquiries",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({
-        fullName:name,phone,email,stateCode:state,zipCode:zip,inquiryType:product==="Final Expense"?"Final Expense":product==="Medicare"?"Medicare":product==="ACA Health Insurance"?"ACA Health Insurance":"Life Insurance",
-        message:"Website quote request. Age range: "+ageBand+". Coverage goal: "+coverageLabel+". Requested product: "+product+". Please contact me to discuss available options.",
+        fullName:name,phone,email,stateCode:state,zipCode:zip,inquiryType:product==="Final Expense"?"Final Expense":product==="Medicare"?"Medicare":product==="ACA Health Insurance"?"ACA Health Insurance":product==="Auto Insurance"?"Auto Insurance":product==="Home Insurance"?"Home Insurance":"Life Insurance",
+        message:"Website coverage request. Age range: "+(requiresAgeRange?ageBand:"Not provided")+". Coverage goal: "+coverageLabel+". Requested product: "+product+". Please contact me to discuss available options.",
         contactConsent:true,website:String(data.get("website")||""),turnstileToken:token
       })});
       const result=await response.json().catch(()=>({error:"We could not send your request."}));
@@ -100,11 +101,11 @@ export default function QuoteJourney() {
         <label className="quote-field-label">What type of insurance are you looking for?</label><div className="quote-product-grid">{primaryProducts.map((item)=> <button type="button" key={item} className={product===item?"quote-choice selected":"quote-choice"} aria-pressed={product===item} onClick={()=>{setProduct(item);setShowOtherProducts(false);}}><span>{item}</span><b>{product===item?"Selected":"Choose"}</b></button>)}<button type="button" className={showOtherProducts?"quote-choice selected":"quote-choice"} aria-expanded={showOtherProducts} onClick={()=>{setShowOtherProducts(value=>!value);if(!showOtherProducts)setProduct("");}}><span>Other</span><b>{showOtherProducts?"Hide options":"More options"}</b></button></div>{showOtherProducts&&<div className="quote-product-grid quote-other-products" aria-label="Other insurance options">{otherProducts.map((item)=><button type="button" key={item} className={product===item?"quote-choice selected":"quote-choice"} aria-pressed={product===item} onClick={()=>setProduct(item)}><span>{item}</span><b>{product===item?"Selected":"Choose"}</b></button>)}</div>}
         <div className="quote-form-grid">
           <label>Where do you live?<input required list="quote-us-states" value={state} onChange={e=>{const value=e.target.value;const match=states.find(item=>item.state_code.toLowerCase()===value.trim().toLowerCase()||item.state_name.toLowerCase()===value.trim().toLowerCase());setState(match?match.state_code:value);}} placeholder={statesLoading?"Loading states…":"Type or select your state"} autoComplete="address-level1"/><datalist id="quote-us-states">{states.map(item=><option key={item.state_code} value={item.state_name}>{item.state_code}</option>)}</datalist></label>
-          <label>What is your age range?<select required value={ageBand} onChange={e=>setAgeBand(e.target.value)}><option value="">Select age range</option>{ageBands.map(a=><option key={a}>{a}</option>)}</select></label>
+          {requiresAgeRange&&<label>What is your age range?<select required value={ageBand} onChange={e=>setAgeBand(e.target.value)}><option value="">Select age range</option>{ageBands.map(a=><option key={a}>{a}</option>)}</select></label>}
           {requiresCoverageAmount&&<label className="quote-wide">What coverage amount are you considering?<select value={coverage} onChange={e=>setCoverage(e.target.value)}>{coverageOptions.map(option=><option key={option.id} value={String(option.amount)}>{option.label}</option>)}<option value="custom">Enter a custom amount</option><option value="unsure">Not sure yet</option></select></label>}
           {requiresCoverageAmount&&coverage==="custom"&&<label className="quote-wide">Custom coverage amount (USD)<input type="number" min="2000" max="1000000" step="1" required value={customCoverage} onChange={e=>setCustomCoverage(e.target.value)} placeholder="For example, 7500"/></label>}
         </div>
-        <button type="button" className="button quote-next" onClick={()=>{if(!product||!state||!ageBand){setMessage("Select an insurance type, state and age range to continue.");return;}if(requiresCoverageAmount&&coverage==="custom"&&!selectedCoverageLabel()){setMessage("Enter a valid coverage amount between $2,000 and $1,000,000.");return;}setMessage("");setStep(2);}}>Continue <span aria-hidden="true">→</span></button>
+        <button type="button" className="button quote-next" onClick={()=>{if(!product||!state||(requiresAgeRange&&!ageBand)){setMessage("Select an insurance type and state"+(requiresAgeRange?" and age range":"")+" to continue.");return;}if(requiresCoverageAmount&&coverage==="custom"&&!selectedCoverageLabel()){setMessage("Enter a valid coverage amount between $2,000 and $1,000,000.");return;}setMessage("");setStep(2);}}>Continue <span aria-hidden="true">→</span></button>
       </section>:<section className="quote-step">
         <p className="eyebrow">ONE LAST STEP</p><h2>Where should we reach you?</h2><p className="quote-step-copy">Share your contact details so our team can follow up about your request. Do not enter medical details or Social Security numbers here.</p>
         <div className="quote-form-grid">
