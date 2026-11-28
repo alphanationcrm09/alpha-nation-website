@@ -40,5 +40,14 @@ export default function Page() {
       <div className="section-heading"><p className="eyebrow">FAMILY COVERAGE PLANNING</p><h2>Estimate the financial protection your household might need.</h2><p className="lead">Review income, debts, housing, childcare, education, savings and existing coverage before comparing policy options.</p></div>
       <div className="an-tool-grid"><article className="an-tool-card"><h3>Family life insurance needs guide</h3><p>Work through the main household expenses and resources to build a starting estimate.</p><Link href="/family-life-insurance-needs">Read the family coverage guide ↗</Link></article></div>
     </div></section>
+    <section className="section"><div className="wrap">
+      <div className="section-heading"><p className="eyebrow">INDEPENDENT CONSUMER RESOURCES</p><h2>Review trusted life insurance information.</h2><p className="lead">Use these independent resources to understand policy choices, check insurer information and find your state insurance department.</p></div>
+      <div className="an-tool-grid">
+        <article className="an-tool-card"><h3>NAIC Life Insurance Buyer’s Guide</h3><p>A consumer guide to understanding life insurance policies and questions to consider before buying.</p><a href="https://content.naic.org/sites/default/files/publication-lig-lp-consumer-life.pdf" target="_blank" rel="noopener noreferrer">Read the NAIC Buyer’s Guide ↗</a></article>
+        <article className="an-tool-card"><h3>State insurance departments</h3><p>Find the insurance department for your state for local consumer information and assistance.</p><a href="https://content.naic.org/state-insurance-departments" target="_blank" rel="noopener noreferrer">Find your state insurance department ↗</a></article>
+        <article className="an-tool-card"><h3>NAIC Consumer Life Company Locator</h3><p>Use this resource to help identify life insurance companies and locate company information.</p><a href="https://content.naic.org/consumer_life_co_locator.htm" target="_blank" rel="noopener noreferrer">Open the Consumer Life Company Locator ↗</a></article>
+      </div>
+      <p className="small-note">These are independent consumer resources. Their inclusion does not mean the NAIC endorses Alpha Nation, any insurance company, policy or professional.</p>
+    </div></section>
   </>;
 }
