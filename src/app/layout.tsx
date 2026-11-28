@@ -28,7 +28,7 @@ const structuredData = {
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
-  title: { default: "Life Insurance Information & Coverage Guidance", template: "%s | Alpha Nation" },
+  title: { default: "Life Insurance Information & Coverage Guidance | Alpha Nation", template: "%s" },
   description: "Explore life insurance, final expense, term life and whole life coverage information. Learn what to compare and request a conversation about options available in your state.",
   applicationName: "Alpha Nation",
   verification: {
