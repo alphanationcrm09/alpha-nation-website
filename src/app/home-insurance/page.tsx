@@ -3,8 +3,9 @@ import ProductLanding from "@/components/ProductLanding";
 import Link from "next/link";
 
 export const metadata:Metadata={
-  title:"Homeowners Insurance Guide in the U.S.",
-  description:"Learn what homeowners insurance typically covers, compare dwelling, personal property and liability limits, and review deductibles, exclusions and state-specific availability."
+  title:"Homeowners Insurance Guide in the U.S. | Alpha Nation",
+  description:"Learn what homeowners insurance typically covers, compare dwelling, personal property and liability limits, and review deductibles, exclusions and state-specific availability.",
+  alternates:{canonical:"/home-insurance"}
 };
 
 export default function Page(){
