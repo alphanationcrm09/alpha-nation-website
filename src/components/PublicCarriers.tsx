@@ -76,7 +76,7 @@ function CarrierLogo({ name, domain }: { name: string; domain?: string }) {
 
 export function CarrierTrustLogos() {
   return (
-    <div className="an-carrier-wordmarks" aria-label="Featured insurance carriers">
+    <div className="an-carrier-wordmarks" aria-label="Insurance company names shown for reference">
       {topCarriers.filter((carrier) => ["Aetna", "Cigna", "Foresters Financial", "Transamerica"].includes(carrier.name)).map((carrier) => (
         <span className="an-featured-carrier" key={carrier.name}>
           <CarrierLogo name={carrier.name} domain={carrier.domain} />
@@ -121,7 +121,7 @@ export default function PublicCarriers() {
 
   return (
     <>
-      {loading && <p className="directory-note">Loading the current carrier directory…</p>}
+      {loading && <p className="directory-note">Loading insurer names for this informational directory…</p>}
       <div className="card-grid carrier-directory">
         {names.map((name) => {
           const domain = carrierDomains[name.trim().toLowerCase()];
@@ -131,12 +131,12 @@ export default function PublicCarriers() {
                 <CarrierLogo name={name} domain={domain} />
                 <h3>{name}</h3>
               </div>
-              <p>Product availability, appointment authority, and state eligibility must be confirmed for your request.</p>
+              <p>Shown for general reference only. This listing does not confirm an Alpha Nation appointment, affiliation, endorsement or product availability.</p>
             </article>
           );
         })}
       </div>
-      <p className="directory-note">This informational list is not a guarantee of an active carrier appointment, product availability, or eligibility in any state. Alpha Nation confirms current relationships and licensing before discussing or placing coverage.</p>
+      <p className="directory-note">A name appearing here does not establish that Alpha Nation or any individual professional is appointed by, affiliated with, or authorized to represent that insurer. It is not an endorsement or confirmation that a product is available. Before proceeding, verify the professional’s license and authority for your state and the specific insurer and product.</p>
     </>
   );
 }
