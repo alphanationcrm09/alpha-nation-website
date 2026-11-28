@@ -79,7 +79,7 @@ export default function PublicHome() {
           <div>
             <p className="eyebrow">FOR POLICYHOLDERS & BENEFICIARIES</p>
             <h2>When you have a policy question, start here.</h2>
-            <p>If you need help with a claim, a beneficiary update or another policy question, we’ll point you toward the right next step and the issuing carrier.</p>
+            <p>For a claim, beneficiary update or question about an existing policy, the issuing insurer is the authoritative source. This website can help you identify the appropriate next step, but it does not administer policies or decide claims.</p>
             <Link className="button" href="/beneficiary-services">Find beneficiary support</Link>
             <p className="an-small-note">Claims decisions and benefit payments are determined by the issuing insurance carrier under the policy terms.</p>
           </div>
@@ -89,7 +89,7 @@ export default function PublicHome() {
       <section className="section an-about-section" id="about">
         <div className="wrap an-about-grid">
           <div><p className="eyebrow">ABOUT ALPHA NATION</p><h2>Clear insurance information. Real guidance when you need it.</h2></div>
-          <div><p>Insurance decisions are personal. Alpha Nation helps individuals and families explore coverage information, understand the questions worth asking and connect with a professional for guidance.</p><p>We’ll confirm licensing, carrier appointments, product availability, eligibility and policy terms for the relevant state and situation. Not every product is available everywhere.</p><Link className="an-inline-link" href="/contact">Contact Alpha Nation <span aria-hidden="true">↗</span></Link></div>
+          <div><p>This website provides general insurance education and a way for individuals and families to request follow-up about coverage topics they are exploring.</p><p>Any insurance discussion or transaction must be handled by a professional properly licensed and authorized for the relevant state and product. Licensing, appointments, availability, eligibility and policy terms must be verified before proceeding.</p><Link className="an-inline-link" href="/about">Learn more about Alpha Nation <span aria-hidden="true">↗</span></Link></div>
         </div>
       </section>
 
