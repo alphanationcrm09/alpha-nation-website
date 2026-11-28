@@ -1,7 +1,12 @@
 import type { Metadata } from "next";
 import { PageHero } from "@/components/SiteShell";
 
-export const metadata: Metadata = { title: "Terms of Use" };
+export const metadata: Metadata = {
+  title: "Website Terms of Use | Alpha Nation",
+  description:
+    "Review Alpha Nation website terms covering educational insurance information, state licensing, availability, inquiry forms, contact consent and acceptable use.",
+  alternates: { canonical: "/terms" },
+};
 
 export default function TermsPage() {
   return <>
