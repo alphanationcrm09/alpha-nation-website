@@ -14,6 +14,9 @@ const planningTools = [
   ["How it works", "See what happens when you ask about coverage and decide whether to apply.", "/how-it-works"],
   ["Beneficiary support", "Find guidance on contacting the issuing carrier and preparing for next steps.", "/beneficiary-services"],
   ["Insurance FAQs", "Get straightforward answers to common questions about coverage and applications.", "/faq"],
+  ["Burial insurance costs", "Understand the factors that influence final expense and burial insurance premiums.", "/burial-insurance-cost"],
+  ["Term vs. whole life", "Compare coverage duration, premiums, cash value and policy features.", "/term-vs-whole-life"],
+  ["Homeowners insurance guide", "Review coverage limits, deductibles, exclusions and replacement cost.", "/homeowners-insurance-guide"],
 ];
 
 export default function PublicHome() {
@@ -58,7 +61,7 @@ export default function PublicHome() {
           </div>
           <div className="an-tool-grid">
             {planningTools.map(([title, text, href], index) => <article className="an-tool-card" key={title}>
-              <span className="an-tool-index">0{index + 1}</span><h3>{title}</h3><p>{text}</p><Link href={href}>Read more <span aria-hidden="true">↗</span></Link>
+              <span className="an-tool-index">{String(index + 1).padStart(2, "0")}</span><h3>{title}</h3><p>{text}</p><Link href={href}>Read more <span aria-hidden="true">↗</span></Link>
             </article>)}
           </div>
         </div>
