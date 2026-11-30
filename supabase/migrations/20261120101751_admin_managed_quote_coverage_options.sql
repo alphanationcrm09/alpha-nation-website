@@ -50,4 +50,4 @@ with check (
       and sr.active = true
       and sr.role = 'owner'
   )
-);
+);;
