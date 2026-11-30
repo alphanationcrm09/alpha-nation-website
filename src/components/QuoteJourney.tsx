@@ -17,19 +17,22 @@ const fallbackCoverageOptions: CoverageOption[] = [
 ];
 const primaryProducts = ["Life Insurance", "Final Expense", "Home Insurance"];
 const otherProducts = ["Mortgage Protection", "Term Life Insurance", "Whole Life Insurance", "Auto Insurance", "ACA Health Insurance", "Medicare"];
+const otherServices = ["Solar", "Debt Settlement"];
+const productsWithoutAgeOrCoverage = new Set(["Medicare", "ACA Health Insurance", "Auto Insurance", "Home Insurance", "Solar", "Debt Settlement"]);
 const ageBands = ["Under 30","30–39","40–49","50–59","60–69","70–79","80 or older"];
 
 export default function QuoteJourney() {
   const [step,setStep]=useState(1);
   const [product,setProduct]=useState("Life Insurance");
   const [showOtherProducts,setShowOtherProducts]=useState(false);
+  const [showOtherServices,setShowOtherServices]=useState(false);
   const [state,setState]=useState("");
   const [ageBand,setAgeBand]=useState("");
   const [coverage,setCoverage]=useState("unsure");
   const [customCoverage,setCustomCoverage]=useState("");
   const [coverageOptions,setCoverageOptions]=useState<CoverageOption[]>(fallbackCoverageOptions);
-  const requiresCoverageAmount = !["Medicare", "ACA Health Insurance", "Auto Insurance", "Home Insurance"].includes(product);
-  const requiresAgeRange = !["Medicare", "ACA Health Insurance", "Auto Insurance", "Home Insurance"].includes(product);
+  const requiresCoverageAmount = !productsWithoutAgeOrCoverage.has(product);
+  const requiresAgeRange = !productsWithoutAgeOrCoverage.has(product);
   const [busy,setBusy]=useState(false);
   const [message,setMessage]=useState("");
   const [states,setStates]=useState<StateOption[]>([]);
@@ -81,13 +84,13 @@ export default function QuoteJourney() {
     setBusy(true);setMessage("Sending your request…");
     try {
       const response=await fetch("/api/inquiries",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({
-        fullName:name,phone,email,stateCode:state,zipCode:zip,inquiryType:product==="Final Expense"?"Final Expense":product==="Medicare"?"Medicare":product==="ACA Health Insurance"?"ACA Health Insurance":product==="Auto Insurance"?"Auto Insurance":product==="Home Insurance"?"Home Insurance":"Life Insurance",
+        fullName:name,phone,email,stateCode:state,zipCode:zip,inquiryType:product,
         message:"Website coverage request. Age range: "+(requiresAgeRange?ageBand:"Not provided")+". Coverage goal: "+coverageLabel+". Requested product: "+product+". Please contact me to discuss available options.",
         contactConsent:true,website:String(data.get("website")||""),turnstileToken:token
       })});
       const result=await response.json().catch(()=>({error:"We could not send your request."}));
       if(!response.ok){window.turnstile?.reset();setMessage(result.error||"We could not send your request. Please try again.");return;}
-      form.reset();setStep(1);setProduct("Life Insurance");setShowOtherProducts(false);setState("");setAgeBand("");setCoverage("unsure");setCustomCoverage("");window.turnstile?.reset();
+      form.reset();setStep(1);setProduct("Life Insurance");setShowOtherProducts(false);setShowOtherServices(false);setState("");setAgeBand("");setCoverage("unsure");setCustomCoverage("");window.turnstile?.reset();
       setMessage("Your request has been received. Alpha Nation will contact you to discuss options. This is not an insurance quote or an application.");
     } catch {window.turnstile?.reset();setMessage("The request could not be sent. Check your connection and try again.");}
     finally {setBusy(false);}
@@ -98,7 +101,7 @@ export default function QuoteJourney() {
     <form onSubmit={submit}>
       {step===1?<section className="quote-step">
         <p className="eyebrow">LET'S START WITH THE BASICS</p><h2>What kind of protection are you exploring?</h2><p className="quote-step-copy">Choose the option closest to what you have in mind. A licensed professional will confirm which products are available in your state.</p>
-        <label className="quote-field-label">What type of insurance are you looking for?</label><div className="quote-product-grid">{primaryProducts.map((item)=> <button type="button" key={item} className={product===item?"quote-choice selected":"quote-choice"} aria-pressed={product===item} onClick={()=>{setProduct(item);setShowOtherProducts(false);}}><span>{item}</span><b>{product===item?"Selected":"Choose"}</b></button>)}<button type="button" className={showOtherProducts?"quote-choice selected":"quote-choice"} aria-expanded={showOtherProducts} onClick={()=>{setShowOtherProducts(value=>!value);if(!showOtherProducts)setProduct("");}}><span>Other</span><b>{showOtherProducts?"Hide options":"More options"}</b></button></div>{showOtherProducts&&<div className="quote-product-grid quote-other-products" aria-label="Other insurance options">{otherProducts.map((item)=><button type="button" key={item} className={product===item?"quote-choice selected":"quote-choice"} aria-pressed={product===item} onClick={()=>setProduct(item)}><span>{item}</span><b>{product===item?"Selected":"Choose"}</b></button>)}</div>}
+        <label className="quote-field-label">What type of insurance are you looking for?</label><div className="quote-product-grid">{primaryProducts.map((item)=> <button type="button" key={item} className={product===item?"quote-choice selected":"quote-choice"} aria-pressed={product===item} onClick={()=>{setProduct(item);setShowOtherProducts(false);}}><span>{item}</span><b>{product===item?"Selected":"Choose"}</b></button>)}<button type="button" className={showOtherProducts?"quote-choice selected":"quote-choice"} aria-expanded={showOtherProducts} onClick={()=>{setShowOtherProducts(value=>!value);if(!showOtherProducts)setProduct("");}}><span>Other</span><b>{showOtherProducts?"Hide options":"More options"}</b></button></div>{showOtherProducts&&<div className="quote-product-grid quote-other-products" aria-label="Other insurance options">{otherProducts.map((item)=><button type="button" key={item} className={product===item?"quote-choice selected":"quote-choice"} aria-pressed={product===item} onClick={()=>setProduct(item)}><span>{item}</span><b>{product===item?"Selected":"Choose"}</b></button>)}</div>}<button type="button" className={showOtherServices?"quote-choice selected":"quote-choice"} aria-expanded={showOtherServices} onClick={()=>{setShowOtherServices(value=>!value);if(!showOtherServices)setProduct("");}}><span>Other services</span><b>{showOtherServices?"Hide options":"More options"}</b></button>{showOtherServices&&<div className="quote-product-grid quote-other-products" aria-label="Other customer services">{otherServices.map((item)=><button type="button" key={item} className={product===item?"quote-choice selected":"quote-choice"} aria-pressed={product===item} onClick={()=>setProduct(item)}><span>{item}</span><b>{product===item?"Selected":"Choose"}</b></button>)}</div>}
         <div className="quote-form-grid">
           <label>Where do you live?<input required list="quote-us-states" value={state} onChange={e=>{const value=e.target.value;const match=states.find(item=>item.state_code.toLowerCase()===value.trim().toLowerCase()||item.state_name.toLowerCase()===value.trim().toLowerCase());setState(match?match.state_code:value);}} placeholder={statesLoading?"Loading states…":"Type or select your state"} autoComplete="address-level1"/><datalist id="quote-us-states">{states.map(item=><option key={item.state_code} value={item.state_name}>{item.state_code}</option>)}</datalist></label>
           {requiresAgeRange&&<label>What is your age range?<select required value={ageBand} onChange={e=>setAgeBand(e.target.value)}><option value="">Select age range</option>{ageBands.map(a=><option key={a}>{a}</option>)}</select></label>}
