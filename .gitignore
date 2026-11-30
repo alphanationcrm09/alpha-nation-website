@@ -1,0 +1,21 @@
+# Dependencies and generated build output
+node_modules/
+.next/
+.open-next/
+.wrangler/
+
+# Local environment and secrets
+.env
+.env.*
+!.env.example
+.dev.vars
+.dev.vars.*
+
+# Local Supabase state
+supabase/.temp/
+
+# Local audit output
+npm-audit.json
+
+# TypeScript incremental build cache
+*.tsbuildinfo
