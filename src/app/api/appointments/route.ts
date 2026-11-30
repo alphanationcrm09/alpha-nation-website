@@ -45,8 +45,8 @@ export async function POST(request: NextRequest) {
   const source = cleanText(body.source, 40) || "Website";
   const customer_timezone = cleanText(body.timeZone, 80);
 
-  const validProducts = new Set(["Final Expense","Term Life Insurance","Whole Life Insurance","Mortgage Protection","Auto Insurance","Health Insurance","Medicare","ACA Health Insurance","Home Insurance","Credit Repair","Debt Relief"]);
-  const productsRequiringCoverage = new Set(["Final Expense","Term Life Insurance","Whole Life Insurance","Mortgage Protection"]);
+  const validProducts = new Set(["Life Insurance","Final Expense","Home Insurance","Mortgage Protection","Term Life Insurance","Whole Life Insurance","Auto Insurance","Health Insurance","ACA Health Insurance","Medicare","Solar","Debt Settlement","Credit Repair","Debt Relief"]);
+  const productsRequiringCoverage = new Set(["Life Insurance","Final Expense","Term Life Insurance","Whole Life Insurance","Mortgage Protection"]);
   const requiresCoverage = productsRequiringCoverage.has(insurance_type);
   const coverage_amount = requiresCoverage ? Number(body.coverageAmount) : null;
   const validCoverage = !requiresCoverage || (Number.isInteger(coverage_amount) && coverage_amount !== null && coverage_amount >= 2000 && coverage_amount <= 50000);
