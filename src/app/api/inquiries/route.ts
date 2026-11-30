@@ -73,7 +73,7 @@ export async function POST(request: NextRequest) {
   }));
   await client.from("inquiries").update({
     crm_sync_status: delivery.status,
-    crm_sync_last_error: delivery.status === "pending" ? delivery.errorCode : null,
+    crm_sync_last_error: delivery.status === "synced" ? null : delivery.errorCode,
     crm_sync_attempts: 1,
     crm_sync_updated_at: new Date().toISOString(),
   }).eq("id", stored.id);

@@ -96,7 +96,7 @@ export async function findEligibleReferralAgent(
 
 export type CrmDeliveryResult =
   | { status: "synced"; duplicate: boolean }
-  | { status: "pending"; errorCode: string };
+  | { status: "pending" | "failed"; errorCode: string };
 
 export async function deliverWebsiteLeadToCrm(lead: WebsiteLead): Promise<CrmDeliveryResult> {
   const endpoint = runtimeEnv("WEBSITE_TO_CRM_URL");
@@ -132,6 +132,10 @@ export async function deliverWebsiteLeadToCrm(lead: WebsiteLead): Promise<CrmDel
       signal: AbortSignal.timeout(8000),
     });
     if (!response.ok) {
+      const failure = await response.json().catch(() => null) as { error?: string } | null;
+      if (response.status === 409 && failure?.error === "LEAD_UNIQUE_CONFLICT") {
+        return { status: "failed", errorCode: "CRM_LEAD_UNIQUE_CONFLICT" };
+      }
       return { status: "pending", errorCode: "CRM_SYNC_HTTP_" + response.status };
     }
     const result = await response.json().catch(() => null) as { ok?: boolean; duplicate?: boolean } | null;
