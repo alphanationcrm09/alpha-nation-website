@@ -1,4 +1,4 @@
-﻿{
+{
   "$schema": "node_modules/wrangler/config-schema.json",
   "name": "alpha-ins",
   "main": ".open-next/worker.js",
@@ -30,7 +30,7 @@
     "NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY": "sb_publishable_TK2l53Bvk9PHiJ1qcFnN5A_S6UesLH4",
     "NEXT_PUBLIC_TURNSTILE_SITE_KEY": "0x4AAAAAAGDdocppk4-pTNuA",
     "TURNSTILE_ALLOWED_HOSTNAMES": "alpha-ins.aalphanation.workers.dev",
-      "WEBSITE_TO_CRM_URL": "https://yzhtisfmlowkcvavgsxd.supabase.co/functions/v1/website-lead-intake"
+    "WEBSITE_TO_CRM_URL": "https://yzhtisfmlowkcvavgsxd.supabase.co/functions/v1/website-lead-intake"
   },
   "previews": {
     "vars": {
