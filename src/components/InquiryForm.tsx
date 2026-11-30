@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import TurnstileChallenge from "@/components/TurnstileChallenge";
 
 type StateOption = { state_code: string; state_name: string };
-const inquiryTypes = ["Life Insurance","Final Expense","Home Insurance","Mortgage Protection","Term Life Insurance","Whole Life Insurance","Auto Insurance","ACA Health Insurance","Medicare","Solar","Debt Settlement","Credit Repair","Debt Relief","General question"];
+const inquiryTypes = ["Life Insurance","Final Expense","Home Insurance","Mortgage Protection","Term Life Insurance","Whole Life Insurance","Auto Insurance","ACA Health Insurance","Medicare","Solar","Debt Settlement","General question"];
 
 export default function InquiryForm() {
   const [message, setMessage] = useState("");
