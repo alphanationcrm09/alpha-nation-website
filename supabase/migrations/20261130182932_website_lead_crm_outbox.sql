@@ -80,4 +80,4 @@ comment on column public.inquiries.crm_sync_submission_id is
 comment on column public.appointments.crm_sync_submission_id is
   'Unique website-side idempotency key used for secure delivery into the separate CRM project.';
 
-commit;
+commit;;
