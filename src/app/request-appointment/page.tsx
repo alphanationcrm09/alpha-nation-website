@@ -4,7 +4,7 @@ import { BookingForm } from "@/components/BookingForm";
 
 export const metadata: Metadata = {
   title: "Request an Appointment | Alpha Nation",
-  description: "Request a conversation with Alpha Nation about life insurance and other coverage options. Our team will contact you to confirm a time.",
+  description: "Request a conversation about one of Alpha Nation's insurance or other service campaigns. Our team will contact you to confirm a time.",
   alternates: { canonical: "/request-appointment" },
 };
 

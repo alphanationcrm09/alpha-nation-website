@@ -2,8 +2,8 @@
 import {useEffect,useState} from "react";
 import TurnstileChallenge from "@/components/TurnstileChallenge";
 type StateOption={state_code:string;state_name:string};
-const products=["Final Expense","Term Life Insurance","Whole Life Insurance","Mortgage Protection","Auto Insurance","Health Insurance","Medicare","ACA Health Insurance","Home Insurance","Credit Repair","Debt Relief"];
-const productsRequiringCoverage=["Final Expense","Term Life Insurance","Whole Life Insurance","Mortgage Protection"];
+const products=["Life Insurance","Final Expense","Home Insurance","Mortgage Protection","Term Life Insurance","Whole Life Insurance","Auto Insurance","ACA Health Insurance","Medicare","Solar","Debt Settlement"];
+const productsRequiringCoverage=["Life Insurance","Final Expense","Term Life Insurance","Whole Life Insurance","Mortgage Protection"];
 const localDateValue=()=>{const now=new Date();now.setMinutes(now.getMinutes()-now.getTimezoneOffset());return now.toISOString().slice(0,10);};
 export function BookingForm(){
  const [states,setStates]=useState<StateOption[]>([]);const [state,setState]=useState("");const [date,setDate]=useState("");const [slot,setSlot]=useState("");const [source,setSource]=useState("Other");const [insuranceType,setInsuranceType]=useState("Final Expense");const [message,setMessage]=useState("");const [busy,setBusy]=useState(false);const [turnstileToken,setTurnstileToken]=useState("");
@@ -48,7 +48,7 @@ export function BookingForm(){
   </div>
   <h2>Coverage preferences</h2>
   <div className="form-grid">
-   <label>Insurance type<select name="interest" value={insuranceType} onChange={e=>setInsuranceType(e.target.value)}>{products.map(p=><option key={p}>{p}</option>)}</select></label>
+   <label>Product or service<select name="interest" value={insuranceType} onChange={e=>setInsuranceType(e.target.value)}>{products.map(p=><option key={p}>{p}</option>)}</select></label>
    {requiresCoverage&&<label>Coverage amount (USD)<input name="coverage" type="number" min="2000" max="50000" step="500" required placeholder="e.g. 15000"/></label>}
    <label>Preferred appointment date<input type="date" required value={date} onChange={e=>setDate(e.target.value)} min={localDateValue()}/></label>
    <label>Preferred appointment time<select required value={slot} onChange={e=>setSlot(e.target.value)}><option value="">Choose a time</option>{Array.from({length:25},(_,i)=>{const hour=8+Math.floor(i/2),minute=i%2?30:0,label=`${hour%12||12}:${minute?"30":"00"} ${hour<12?"AM":"PM"}`;return <option key={label}>{label}</option>;})}</select></label>

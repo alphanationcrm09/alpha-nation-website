@@ -3,6 +3,7 @@ import {
   cleanText, consumeRateLimit, getPrivilegedSubmissionClient, isPublicSubmissionConfigured, readJsonObject,
   validEmail, validPhone, verifyTurnstileDetailed, sendOwnerNotification, isActiveServiceState, createSubmissionFingerprint,
 } from "@/lib/public-submission";
+import { syncWebsiteLeadToCrm } from "@/lib/crm-lead-sync";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -45,8 +46,8 @@ export async function POST(request: NextRequest) {
   const source = cleanText(body.source, 40) || "Website";
   const customer_timezone = cleanText(body.timeZone, 80);
 
-  const validProducts = new Set(["Final Expense","Term Life Insurance","Whole Life Insurance","Mortgage Protection","Auto Insurance","Health Insurance","Medicare","ACA Health Insurance","Home Insurance","Credit Repair","Debt Relief"]);
-  const productsRequiringCoverage = new Set(["Final Expense","Term Life Insurance","Whole Life Insurance","Mortgage Protection"]);
+  const validProducts = new Set(["Life Insurance","Final Expense","Home Insurance","Mortgage Protection","Term Life Insurance","Whole Life Insurance","Auto Insurance","Health Insurance","ACA Health Insurance","Medicare","Solar","Debt Settlement"]);
+  const productsRequiringCoverage = new Set(["Life Insurance","Final Expense","Term Life Insurance","Whole Life Insurance","Mortgage Protection"]);
   const requiresCoverage = productsRequiringCoverage.has(insurance_type);
   const coverage_amount = requiresCoverage ? Number(body.coverageAmount) : null;
   const validCoverage = !requiresCoverage || (Number.isInteger(coverage_amount) && coverage_amount !== null && coverage_amount >= 2000 && coverage_amount <= 50000);
@@ -87,20 +88,60 @@ export async function POST(request: NextRequest) {
     full_name, residential_address, beneficiary_name: beneficiary_name || "", beneficiary_relationship: beneficiary_relationship || "", coverage_amount: coverage_amount === null ? "" : String(coverage_amount),
     phone, email: email || "", state_code, zip_code, city, insurance_type, preferred_date, preferred_time, customer_timezone,
   });
-  const { error } = await client.from("appointments").insert({
+  const inserted = await client.from("appointments").insert({
     full_name, legal_first_name, legal_last_name, residential_address, beneficiary_name,
     beneficiary_relationship, coverage_amount, phone, email, state_code, zip_code, city, insurance_type,
     preferred_date, preferred_time, customer_timezone, source, contact_consent: true,
     marketing_consent: false, application_consent: false, status: "new",
     submission_fingerprint,
+  }).select("id,internal_notes").single();
+
+  let appointmentRow = inserted.data;
+  let duplicate = false;
+  if (inserted.error?.code === "23505" && submission_fingerprint) {
+    const existing = await client.from("appointments").select("id,internal_notes")
+      .eq("submission_fingerprint", submission_fingerprint).maybeSingle();
+    appointmentRow = existing.data;
+    duplicate = true;
+  } else if (inserted.error) {
+    console.error("Appointment insert failed", { code: inserted.error.code });
+    return NextResponse.json({ error: "We could not submit your request. Please try again.", diagnosticCode: inserted.error.code || "UNKNOWN" }, { status: 500, headers: { "Cache-Control": "no-store" } });
+  }
+  if (!appointmentRow?.id) return NextResponse.json({ error: "We could not verify your request. Please try again." }, { status: 500 });
+
+  const crmSync = await syncWebsiteLeadToCrm({
+    submissionId: appointmentRow.id,
+    submissionType: "appointment",
+    campaign: insurance_type,
+    fullName: full_name,
+    phone,
+    email,
+    stateCode: state_code,
+    zipCode: zip_code,
+    message: "Appointment request for " + city + ", " + state_code,
+    sourcePage: new URL(request.url).pathname,
+    contactConsent: true,
+    contactConsentText: "I ask Alpha Nation to contact me by phone or email about this appointment request using the details I provided. This is not consent to unrelated marketing or automated marketing calls or text messages.",
+    contactConsentRecordedAt: new Date().toISOString(),
+    preferredDate: preferred_date,
+    preferredTime: preferred_time,
+    timeZone: customer_timezone,
   });
-  if (error?.code === "23505" && submission_fingerprint) {
-    return NextResponse.json({ ok: true, duplicate: true }, { headers: { "Cache-Control": "no-store" } });
+
+  const marker = crmSync.status === "synced"
+    ? "[CRM_SYNC_STATUS:SYNCED:" + crmSync.leadId + "]"
+    : "[CRM_SYNC_STATUS:" + crmSync.status.toUpperCase() + (("reason" in crmSync) ? ":" + crmSync.reason : "") + "]";
+  const priorNotes = String(appointmentRow.internal_notes || "").split("\n")
+    .filter((line: string) => !line.startsWith("[CRM_SYNC_STATUS:") && line.trim()).join("\n");
+  const noteUpdate = await client.from("appointments").update({
+    internal_notes: [priorNotes, marker].filter(Boolean).join("\n"),
+  }).eq("id", appointmentRow.id);
+  if (noteUpdate.error) console.error("Appointment sync status could not be saved", { submissionId: appointmentRow.id });
+
+  if (crmSync.status === "pending" || crmSync.status === "not_configured") {
+    console.error("Website appointment is saved; CRM delivery is pending", { submissionId: appointmentRow.id, reason: "reason" in crmSync ? crmSync.reason : crmSync.status });
   }
-  if (error) {
-    console.error("Appointment insert failed", { code: error.code });
-    return NextResponse.json({ error: "We could not submit your request. Please try again.", diagnosticCode: error.code || "UNKNOWN" }, { status: 500, headers: { "Cache-Control": "no-store" } });
-  }
-  await sendOwnerNotification("appointment", `New appointment request for ${insurance_type}, ${state_code}, preferred date ${preferred_date}.`);
-  return NextResponse.json({ ok: true }, { headers: { "Cache-Control": "no-store" } });
+
+  await sendOwnerNotification("appointment", `New appointment request for ${insurance_type}, ${state_code}, preferred date ${preferred_date}.${crmSync.status === "pending" || crmSync.status === "not_configured" ? " CRM delivery is pending." : ""}`);
+  return NextResponse.json({ ok: true, duplicate, crmSyncStatus: crmSync.status }, { headers: { "Cache-Control": "no-store" } });
 }

@@ -8,6 +8,15 @@ const solutions = [
   { title: "Term Life", text: "Explore coverage for a set period, often while raising a family or paying down a mortgage.", href: "/term-life", number: "03" },
   { title: "Whole Life", text: "Learn about lifelong coverage, premiums, cash value and the details to review.", href: "/whole-life", number: "04" },
   { title: "Home Insurance", text: "Understand homeowners coverage for your property, belongings and personal liability.", href: "/home-insurance", number: "05" },
+  { title: "Mortgage Protection", text: "Learn how life insurance may fit into a family's mortgage and financial-protection planning.", href: "/mortgage-protection", number: "06" },
+  { title: "Auto Insurance", text: "Review liability, collision, comprehensive and state-specific auto coverage questions.", href: "/auto-insurance", number: "07" },
+  { title: "ACA Health Insurance", text: "Understand Marketplace plan comparisons, networks, costs and official eligibility resources.", href: "/aca-health-insurance", number: "08" },
+  { title: "Medicare", text: "Compare the basics of Original Medicare, Medicare Advantage, Part D and supplemental coverage.", href: "/medicare", number: "09" },
+];
+
+const otherServices = [
+  { title: "Solar", text: "Review system ownership, financing, utility rules and installer contract terms before exploring solar.", href: "/solar", number: "01" },
+  { title: "Debt Settlement", text: "Understand how settlement works, possible risks, fees and consumer alternatives.", href: "/debt-settlement", number: "02" },
 ];
 
 const planningTools = [
@@ -25,9 +34,9 @@ export default function PublicHome() {
       <section className="an-hero an-hero-reference">
         <div className="wrap an-hero-grid">
           <div className="an-hero-copy">
-            <p className="eyebrow">INSURANCE INFORMATION FOR U.S. INDIVIDUALS & FAMILIES</p>
-            <h1>Life Insurance and <em>Final Expense Coverage Guidance</em></h1>
-            <p className="an-hero-lead">Explore life, term, whole life and final expense coverage in the United States. Get clear information and request guidance about options available in your state. Availability and eligibility vary by state.</p>
+            <p className="eyebrow">INSURANCE & SERVICE INFORMATION FOR U.S. INDIVIDUALS & FAMILIES</p>
+            <h1>Explore coverage and <em>service options with clear information.</em></h1>
+            <p className="an-hero-lead">Learn about life, final expense, home, auto, health and Medicare coverage, plus Solar and Debt Settlement services. Explore general information and request a follow-up about options relevant to your state.</p>
             <div className="an-hero-points">
               <span><b aria-hidden="true">✓</b> Clear Information</span>
               <span><b aria-hidden="true">↗</b> State-Specific Options</span>
@@ -72,6 +81,15 @@ export default function PublicHome() {
           <div className="section-heading"><p className="eyebrow">COVERAGE OPTIONS</p><h2>Different needs call for different kinds of coverage.</h2><p className="lead">Get familiar with the basics. A licensed professional can help confirm which options are available in your state and fit your circumstances.</p></div>
           <div className="an-solution-grid">
             {solutions.map((item) => <article className="an-solution-card" key={item.title}><span>{item.number}</span><h3>{item.title}</h3><p>{item.text}</p><Link href={item.href}>Learn about this coverage <span aria-hidden="true">↗</span></Link></article>)}
+          </div>
+        </div>
+      </section>
+
+      <section className="section an-services-section" id="other-services">
+        <div className="wrap">
+          <div className="section-heading"><p className="eyebrow">OTHER SERVICES</p><h2>Explore additional service options.</h2><p className="lead">Solar and Debt Settlement are not insurance products. Read the service information and review all contract terms, costs and risks with the actual provider.</p></div>
+          <div className="an-solution-grid">
+            {otherServices.map((item) => <article className="an-solution-card" key={item.title}><span>{item.number}</span><h3>{item.title}</h3><p>{item.text}</p><Link href={item.href}>Learn about this service <span aria-hidden="true">↗</span></Link></article>)}
           </div>
         </div>
       </section>

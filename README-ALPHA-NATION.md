@@ -28,6 +28,14 @@ Supabase project: `fyndiedplgyiowqvkfsk` (`Alpha Nation Website`). It is separat
 
 The site uses server rendering and API routes. Deploy to **Cloudflare Workers** using OpenNext, not as a static Pages export. The default hostname will be a `workers.dev` hostname unless a custom domain is connected. See `CLOUDFLARE-DEPLOYMENT.md`.
 
+## Customer acquisition and CRM lead delivery
+
+The website supports Life Insurance, Final Expense, Home Insurance, Mortgage Protection, Term Life, Whole Life, Auto, ACA, Medicare, Solar and Debt Settlement. Solar and Debt Settlement are service campaigns, not insurance products.
+
+Website inquiries and appointment requests are stored in the Website Supabase project. When the server-to-server CRM handoff is configured, the server signs the accepted contact record and sends it to the CRM's `website-lead-ingest` Edge Function. Contact consent is limited to the specific request; unrelated marketing consent is not inferred. The website remains the source of truth if CRM delivery is temporarily pending.
+
+Follow `CLOUDFLARE-DEPLOYMENT.md` for the shared HMAC secret and private sync retry configuration. The reconciliation endpoint exists, but automated retry scheduling and production secret setup remain separate release gates.
+
 ## Important
 
 The booking form submits preferred appointment requests, not confirmed calendar reservations. Staff must confirm the date/time and time zone with the customer. Agent records remain inactive until every assigned state has a current verified license record. Carrier directory entries do not establish appointment authority or product availability.

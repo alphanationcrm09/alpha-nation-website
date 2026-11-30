@@ -3,6 +3,7 @@ import {
   cleanText, consumeRateLimit, getPrivilegedSubmissionClient, isPublicSubmissionConfigured, readJsonObject,
   validEmail, validPhone, verifyTurnstile, sendOwnerNotification, isActiveServiceState, createSubmissionFingerprint,
 } from "@/lib/public-submission";
+import { syncWebsiteLeadToCrm } from "@/lib/crm-lead-sync";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -29,7 +30,7 @@ export async function POST(request: NextRequest) {
   const inquiry_type = cleanText(body.inquiryType, 80);
   const message = cleanText(body.message, 3000) || null;
 
-  const validTypes = new Set(["Final Expense","Life Insurance","Medicare","ACA Health Insurance","Auto Insurance","Home Insurance","Credit Repair","Debt Relief","General question"]);
+  const validTypes = new Set(["Life Insurance","Final Expense","Home Insurance","Mortgage Protection","Term Life Insurance","Whole Life Insurance","Auto Insurance","ACA Health Insurance","Medicare","Solar","Debt Settlement","General question"]);
   const stateIsActive = !state_code || await isActiveServiceState(client, state_code);
   if (full_name.length < 2 || !validPhone(phone) || (email && !validEmail(email))
     || !stateIsActive
@@ -43,15 +44,56 @@ export async function POST(request: NextRequest) {
   const submission_fingerprint = createSubmissionFingerprint("inquiry", {
     full_name, phone, email: email || "", state_code: state_code || "", zip_code: zip_code || "", inquiry_type, message: message || "",
   });
-  const { error } = await client.from("inquiries").insert({
+  const inserted = await client.from("inquiries").insert({
     full_name, phone, email, state_code, zip_code, inquiry_type, message,
     source: "Website", contact_consent: true, status: "new",
     submission_fingerprint,
-  });
-  if (error?.code === "23505" && submission_fingerprint) {
-    return NextResponse.json({ ok: true, duplicate: true }, { headers: { "Cache-Control": "no-store" } });
+  }).select("id,internal_notes").single();
+
+  let inquiryRow = inserted.data;
+  let duplicate = false;
+  if (inserted.error?.code === "23505" && submission_fingerprint) {
+    const existing = await client.from("inquiries").select("id,internal_notes")
+      .eq("submission_fingerprint", submission_fingerprint).maybeSingle();
+    inquiryRow = existing.data;
+    duplicate = true;
+  } else if (inserted.error) {
+    return NextResponse.json({ error: "We could not send your message. Please try again." }, { status: 500 });
   }
-  if (error) return NextResponse.json({ error: "We could not send your message. Please try again." }, { status: 500 });
-  await sendOwnerNotification("inquiry", `New ${inquiry_type} inquiry received from ${state_code || "an unspecified state"}.`);
-  return NextResponse.json({ ok: true }, { headers: { "Cache-Control": "no-store" } });
+  if (!inquiryRow?.id) return NextResponse.json({ error: "We could not verify your inquiry. Please try again." }, { status: 500 });
+
+  const crmSync = inquiry_type === "General question"
+    ? { status: "not_applicable" as const }
+    : await syncWebsiteLeadToCrm({
+      submissionId: inquiryRow.id,
+      submissionType: "inquiry",
+      campaign: inquiry_type,
+      fullName: full_name,
+      phone,
+      email,
+      stateCode: state_code,
+      zipCode: zip_code,
+      message,
+      sourcePage: new URL(request.url).pathname,
+      contactConsent: true,
+      contactConsentText: "I ask Alpha Nation to contact me by phone or email about this specific inquiry using the details I provided. This is not consent to unrelated marketing or automated marketing calls or text messages.",
+      contactConsentRecordedAt: new Date().toISOString(),
+    });
+
+  const marker = crmSync.status === "synced"
+    ? "[CRM_SYNC_STATUS:SYNCED:" + crmSync.leadId + "]"
+    : "[CRM_SYNC_STATUS:" + crmSync.status.toUpperCase() + (("reason" in crmSync) ? ":" + crmSync.reason : "") + "]";
+  const priorNotes = String(inquiryRow.internal_notes || "").split("\n")
+    .filter((line: string) => !line.startsWith("[CRM_SYNC_STATUS:") && line.trim()).join("\n");
+  const noteUpdate = await client.from("inquiries").update({
+    internal_notes: [priorNotes, marker].filter(Boolean).join("\n"),
+  }).eq("id", inquiryRow.id);
+  if (noteUpdate.error) console.error("Inquiry sync status could not be saved", { submissionId: inquiryRow.id });
+
+  if (crmSync.status === "pending" || crmSync.status === "not_configured") {
+    console.error("Website inquiry is saved; CRM delivery is pending", { submissionId: inquiryRow.id, reason: "reason" in crmSync ? crmSync.reason : crmSync.status });
+  }
+
+  await sendOwnerNotification("inquiry", `New ${inquiry_type} inquiry received from ${state_code || "an unspecified state"}.${crmSync.status === "pending" || crmSync.status === "not_configured" ? " CRM delivery is pending." : ""}`);
+  return NextResponse.json({ ok: true, duplicate, crmSyncStatus: crmSync.status }, { headers: { "Cache-Control": "no-store" } });
 }

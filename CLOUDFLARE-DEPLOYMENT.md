@@ -39,6 +39,7 @@ Set public build variables in **Workers Builds → Build variables and secrets**
 | `NEXT_PUBLIC_SUPABASE_URL` | Same project URL as the build variable |
 | `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | Same publishable key as the build variable |
 | `TURNSTILE_ALLOWED_HOSTNAMES` | Exact hostname(s), comma-separated, no scheme or path |
+| `CRM_SUPABASE_URL` | `https://yzhtisfmlowkcvavgsxd.supabase.co`; server-to-server CRM endpoint base only |
 
 **Worker runtime secrets:**
 
@@ -49,8 +50,25 @@ Set public build variables in **Workers Builds → Build variables and secrets**
 | `RESEND_API_KEY` | Resend API key used only by server routes for lead alerts |
 | `RESEND_FROM_EMAIL` | Verified sender address in your Resend domain |
 | `LEAD_NOTIFICATION_EMAIL` | Owner notification destination; defaults to `aalphanation@gmail.com` |
+| `ALPHA_WEBSITE_INGEST_SECRET` | Shared 32+ character HMAC secret used to sign website-to-CRM lead submissions. Must match the CRM Edge Function secret. |
+| `CRM_SYNC_RETRY_SECRET` | Separate 32+ character secret for the private `POST /api/internal/crm-sync` reconciliation endpoint. Never expose it in browser code. |
 
 Never use a `NEXT_PUBLIC_` prefix for any secret. Email alerts require a verified Resend sender and the three email variables above. Customer requests remain visible in the secure admin panel even when email delivery is not configured. Do not paste secrets into GitHub, source files, chat, or screenshots. The secret key is not required during the Next.js browser bundle build; it is used only by server routes at runtime.
+
+
+## 2A. Website-to-CRM lead delivery
+
+The website stores every accepted inquiry or appointment in the Website Supabase project first. It then attempts a signed server-to-server handoff to the CRM Edge Function `website-lead-ingest`. The browser never receives the shared HMAC secret, the CRM service-role key or a CRM write credential.
+
+- Configure `ALPHA_WEBSITE_INGEST_SECRET` as a Cloudflare Worker runtime secret and as a Supabase Edge Function secret in the CRM project. Use the same random 32+ character value in both places.
+- Configure `CRM_SUPABASE_URL` as a Worker runtime variable. Do not put credentials in the URL.
+- Configure `CRM_SYNC_RETRY_SECRET` as a separate Worker runtime secret. The private `POST /api/internal/crm-sync` endpoint requires it in `x-alpha-crm-sync-secret`.
+- Deploy the CRM Edge Function with platform JWT verification disabled only because the function verifies its own timestamped HMAC signature over the raw request body. Do not expose this endpoint to the browser or add CORS permission for public origins.
+- CRM writes are idempotent using the CRM's existing unique `lead_id` field. The website records `CRM_SYNC_STATUS` in the private `internal_notes` field of the inquiry/appointment record. This is a durable reconciliation marker, not a customer-facing message.
+- Failed or unconfigured syncs do not delete the website inquiry or turn an accepted inquiry into an error response. They are marked pending and can be retried through the authenticated reconciliation route.
+- The current route is a retry endpoint, not yet a scheduled worker. Automatic retry scheduling must be installed and verified before calling CRM delivery fully autonomous.
+
+No broad marketing consent is inferred. The stored checkbox only authorizes contact about the specific inquiry or appointment; it does not authorize unrelated marketing or automated calls/texts. State eligibility, product availability, insurance licensing and Medicare/ACA compliance still require human verification.
 
 ## 3. Supabase setup
 
