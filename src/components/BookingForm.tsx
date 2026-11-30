@@ -48,7 +48,7 @@ export function BookingForm(){
   </div>
   <h2>Coverage preferences</h2>
   <div className="form-grid">
-   <label>Insurance type<select name="interest" value={insuranceType} onChange={e=>setInsuranceType(e.target.value)}>{products.map(p=><option key={p}>{p}</option>)}</select></label>
+   <label>Product or service<select name="interest" value={insuranceType} onChange={e=>setInsuranceType(e.target.value)}>{products.map(p=><option key={p}>{p}</option>)}</select></label>
    {requiresCoverage&&<label>Coverage amount (USD)<input name="coverage" type="number" min="2000" max="50000" step="500" required placeholder="e.g. 15000"/></label>}
    <label>Preferred appointment date<input type="date" required value={date} onChange={e=>setDate(e.target.value)} min={localDateValue()}/></label>
    <label>Preferred appointment time<select required value={slot} onChange={e=>setSlot(e.target.value)}><option value="">Choose a time</option>{Array.from({length:25},(_,i)=>{const hour=8+Math.floor(i/2),minute=i%2?30:0,label=`${hour%12||12}:${minute?"30":"00"} ${hour<12?"AM":"PM"}`;return <option key={label}>{label}</option>;})}</select></label>
