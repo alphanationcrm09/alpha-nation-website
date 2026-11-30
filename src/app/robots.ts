@@ -5,8 +5,8 @@ const SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL || "https://alpha-ins.aalphan
 export default function robots(): MetadataRoute.Robots {
   return {
     rules: [
-      { userAgent: "OAI-SearchBot", allow: "/", disallow: ["/api"] },
-      { userAgent: "*", allow: "/", disallow: ["/api"] },
+      { userAgent: "OAI-SearchBot", allow: "/", disallow: ["/api", "/admin"] },
+      { userAgent: "*", allow: "/", disallow: ["/api", "/admin"] },
     ],
     sitemap: `${SITE_URL}/sitemap.xml`,
     host: SITE_URL,
