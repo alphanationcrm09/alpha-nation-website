@@ -28,8 +28,8 @@ const structuredData = {
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
-  title: { default: "Life Insurance Information & Coverage Guidance | Alpha Nation", template: "%s" },
-  description: "Explore life insurance, final expense, term life and whole life coverage information. Learn what to compare and request a conversation about options available in your state.",
+  title: { default: "Insurance and Service Information | Alpha Nation", template: "%s" },
+  description: "Explore life, final expense, home, auto, ACA, Medicare and other service information for U.S. consumers. Review educational resources and request a follow-up about options relevant to your area.",
   applicationName: "Alpha Nation",
   verification: {
     google: "VlZ0cURpkvsp8T12i2gTBLsuKxnGw4vmjxhLCVZ0gdA",
@@ -37,14 +37,14 @@ export const metadata: Metadata = {
   openGraph: {
     type: "website",
     siteName: "Alpha Nation",
-    title: "Life Insurance Information & Coverage Guidance | Alpha Nation",
-    description: "Explore life insurance, final expense, term life and whole life coverage information. Learn what to compare and request a conversation about options available in your state.",
+    title: "Insurance and Service Information | Alpha Nation",
+    description: "Explore life, final expense, home, auto, ACA, Medicare and other service information for U.S. consumers. Review educational resources and request a follow-up about options relevant to your area.",
     url: siteUrl,
   },
   twitter: {
     card: "summary_large_image",
-    title: "Life Insurance Information & Coverage Guidance | Alpha Nation",
-    description: "Explore life insurance, final expense, term life and whole life coverage information. Learn what to compare and request a conversation about options available in your state.",
+    title: "Insurance and Service Information | Alpha Nation",
+    description: "Explore life, final expense, home, auto, ACA, Medicare and other service information for U.S. consumers. Review educational resources and request a follow-up about options relevant to your area.",
   },
 };
 
