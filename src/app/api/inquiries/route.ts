@@ -70,6 +70,8 @@ export async function POST(request: NextRequest) {
     referralConsent: referral_consent, referralConsentAt: referral_consent_at,
     referralConsentText: referral_consent_text, referralConsentSource: referral_consent_source,
     assignedAgent,
+    message, residentialAddress: null, beneficiaryName: null, beneficiaryRelationship: null,
+    coverageAmount: null, preferredDate: null, preferredTime: null, customerTimezone: null,
   }));
   await client.from("inquiries").update({
     crm_sync_status: delivery.status,
