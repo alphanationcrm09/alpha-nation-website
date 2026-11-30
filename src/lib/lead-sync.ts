@@ -30,6 +30,14 @@ export type WebsiteLead = {
   referral_consent_text: string | null;
   referral_consent_source: "public_inquiry_form" | "public_appointment_form" | null;
   assigned_agent: ReferralAgent | null;
+  message: string | null;
+  residential_address: string | null;
+  beneficiary_name: string | null;
+  beneficiary_relationship: string | null;
+  coverage_amount: number | null;
+  preferred_date: string | null;
+  preferred_time: string | null;
+  customer_timezone: string | null;
 };
 
 
@@ -168,6 +176,14 @@ export function createWebsiteLeadPayload(input: {
   referralConsentText: string | null;
   referralConsentSource: "public_inquiry_form" | "public_appointment_form" | null;
   assignedAgent: ReferralAgent | null;
+  message: string | null;
+  residentialAddress: string | null;
+  beneficiaryName: string | null;
+  beneficiaryRelationship: string | null;
+  coverageAmount: number | null;
+  preferredDate: string | null;
+  preferredTime: string | null;
+  customerTimezone: string | null;
 }): WebsiteLead {
   return {
     submission_id: input.submissionId,
@@ -188,5 +204,13 @@ export function createWebsiteLeadPayload(input: {
     referral_consent_text: input.referralConsentText,
     referral_consent_source: input.referralConsentSource,
     assigned_agent: input.assignedAgent,
+    message: input.message,
+    residential_address: input.residentialAddress,
+    beneficiary_name: input.beneficiaryName,
+    beneficiary_relationship: input.beneficiaryRelationship,
+    coverage_amount: input.coverageAmount,
+    preferred_date: input.preferredDate,
+    preferred_time: input.preferredTime,
+    customer_timezone: input.customerTimezone,
   };
 }
