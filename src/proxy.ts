@@ -1,13 +1,43 @@
 import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 
+function requestScheme(request: NextRequest) {
+  const cfVisitor = request.headers.get("cf-visitor");
+  if (cfVisitor) {
+    try {
+      const parsed: unknown = JSON.parse(cfVisitor);
+      if (parsed && typeof parsed === "object" && "scheme" in parsed) {
+        const scheme = (parsed as { scheme?: unknown }).scheme;
+        if (scheme === "http" || scheme === "https") return scheme;
+      }
+    } catch {
+      // Fall back to the forwarded protocol or request URL.
+    }
+  }
+
+  const forwardedProto = request.headers.get("x-forwarded-proto")?.split(",")[0]?.trim().toLowerCase();
+  if (forwardedProto === "http" || forwardedProto === "https") return forwardedProto;
+  return request.nextUrl.protocol.replace(/:$/, "").toLowerCase();
+}
+
 export async function proxy(request: NextRequest) {
+  if (requestScheme(request) === "http") {
+    const secureUrl = request.nextUrl.clone();
+    secureUrl.protocol = "https:";
+    secureUrl.port = "";
+    return NextResponse.redirect(secureUrl, 308);
+  }
+
+  const pathname = request.nextUrl.pathname;
+  const isAdminPath = pathname === "/admin" || pathname.startsWith("/admin/");
+  if (!isAdminPath) return NextResponse.next();
+
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
   const key = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY;
   const loginPath = "/admin/login";
 
   if (!url || !key) {
-    if (request.nextUrl.pathname === loginPath) return NextResponse.next();
+    if (pathname === loginPath) return NextResponse.next();
     return NextResponse.redirect(new URL(loginPath, request.url));
   }
 
@@ -27,8 +57,8 @@ export async function proxy(request: NextRequest) {
 
   const { data, error } = await supabase.auth.getClaims();
   const claims = data?.claims;
-  const isLogin = request.nextUrl.pathname === loginPath;
-  const isSecurity = request.nextUrl.pathname === "/admin/security";
+  const isLogin = pathname === loginPath;
+  const isSecurity = pathname === "/admin/security";
 
   function redirect(path: string) {
     const destination = NextResponse.redirect(new URL(path, request.url));
@@ -80,5 +110,5 @@ export async function proxy(request: NextRequest) {
 }
 
 export const config = {
-  matcher: ["/admin/:path*"],
+  matcher: ["/((?!_next/static|_next/image|favicon.ico).*)"],
 };
