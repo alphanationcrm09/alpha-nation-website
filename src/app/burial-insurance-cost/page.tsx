@@ -3,7 +3,7 @@ import Link from "next/link";
 import { PageHero } from "@/components/SiteShell";
 
 export const metadata: Metadata = {
-  title: "Burial Insurance Cost: What Affects Monthly Premiums? | Alpha Nation",
+  title: "Burial Insurance Costs & Premium Factors | Alpha Nation",
   description:
     "Understand what affects burial insurance costs, how age, health, coverage amount and policy type influence premiums, and what to compare before applying.",
   alternates: { canonical: "/burial-insurance-cost" },
