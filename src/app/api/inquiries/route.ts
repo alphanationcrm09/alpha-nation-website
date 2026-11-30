@@ -29,7 +29,7 @@ export async function POST(request: NextRequest) {
   const inquiry_type = cleanText(body.inquiryType, 80);
   const message = cleanText(body.message, 3000) || null;
 
-  const validTypes = new Set(["Final Expense","Life Insurance","Medicare","ACA Health Insurance","Auto Insurance","Home Insurance","Credit Repair","Debt Relief","General question"]);
+  const validTypes = new Set(["Life Insurance","Final Expense","Home Insurance","Mortgage Protection","Term Life Insurance","Whole Life Insurance","Auto Insurance","ACA Health Insurance","Medicare","Solar","Debt Settlement","Credit Repair","Debt Relief","General question"]);
   const stateIsActive = !state_code || await isActiveServiceState(client, state_code);
   if (full_name.length < 2 || !validPhone(phone) || (email && !validEmail(email))
     || !stateIsActive
