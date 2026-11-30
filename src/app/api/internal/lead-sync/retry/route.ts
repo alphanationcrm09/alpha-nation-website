@@ -26,8 +26,8 @@ export async function POST(request: NextRequest) {
   if (!client) return NextResponse.json({ error: "Website submission storage is not configured." }, { status: 503 });
 
   const summary = {
-    inquiries: { attempted: 0, synced: 0, pending: 0 },
-    appointments: { attempted: 0, synced: 0, pending: 0 },
+    inquiries: { attempted: 0, synced: 0, pending: 0, failed: 0 },
+    appointments: { attempted: 0, synced: 0, pending: 0, failed: 0 },
   };
   const sources = [
     {
@@ -113,12 +113,13 @@ export async function POST(request: NextRequest) {
       const delivery = await deliverWebsiteLeadToCrm(lead);
       const update = {
         crm_sync_status: delivery.status,
-        crm_sync_last_error: delivery.status === "pending" ? delivery.errorCode : null,
+        crm_sync_last_error: delivery.status === "synced" ? null : delivery.errorCode,
         crm_sync_attempts: Number(record.crm_sync_attempts || 0) + 1,
         crm_sync_updated_at: new Date().toISOString(),
       };
       const { error: updateError } = await client.from(source.table).update(update).eq("id", record.id);
       if (updateError || delivery.status === "pending") summary[source.table].pending += 1;
+      else if (delivery.status === "failed") summary[source.table].failed += 1;
       else summary[source.table].synced += 1;
     }
   }
