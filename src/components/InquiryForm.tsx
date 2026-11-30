@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import TurnstileChallenge from "@/components/TurnstileChallenge";
 
 type StateOption = { state_code: string; state_name: string };
-const inquiryTypes = ["Final Expense","Life Insurance","Medicare","ACA Health Insurance","Auto Insurance","Home Insurance","Credit Repair","Debt Relief","General question"];
+const inquiryTypes = ["Life Insurance","Final Expense","Home Insurance","Mortgage Protection","Term Life Insurance","Whole Life Insurance","Auto Insurance","ACA Health Insurance","Medicare","Solar","Debt Settlement","General question"];
 
 export default function InquiryForm() {
   const [message, setMessage] = useState("");
@@ -45,6 +45,7 @@ export default function InquiryForm() {
           inquiryType: String(fields.get("type") || "General question"),
           message: String(fields.get("message") || "").trim(),
           contactConsent: true,
+          referralConsent: Boolean(fields.get("referralConsent")),
           website: String(fields.get("website") || ""),
           turnstileToken,
         }),
@@ -77,7 +78,7 @@ export default function InquiryForm() {
     </div>
     <label className="message-label">Message<textarea name="message" rows={4} maxLength={3000} placeholder="How can our team help?" /></label>
     <div className="form-honeypot" aria-hidden="true"><label>Leave this field empty<input name="website" tabIndex={-1} autoComplete="off" /></label></div>
-    <div className="consent-panel"><label className="consent-check"><input type="checkbox" name="consent" required /> I ask Alpha Nation to contact me by phone or email about this specific inquiry using the details I provided. This is not consent to unrelated marketing or automated marketing calls or text messages.</label></div>
+    <div className="consent-panel"><label className="consent-check"><input type="checkbox" name="consent" required /> I ask Alpha Nation to contact me by phone or email about this specific inquiry using the details I provided. This is not consent to unrelated marketing or automated marketing calls or text messages.</label><label className="consent-check"><input type="checkbox" name="referralConsent" /> Optional: I agree Alpha Nation may share my contact details and inquiry with a participating licensed professional, agency, or service provider so they can contact me by phone or email about this specific request. This does not authorize unrelated marketing or automated marketing calls or text messages.</label></div>
     <TurnstileChallenge action="inquiry" theme="dark" />
     <button className="button" disabled={busy}>{busy ? "Sending…" : "Send inquiry"}</button>
     {message && <p role="status">{message}</p>}

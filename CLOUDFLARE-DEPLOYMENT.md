@@ -39,6 +39,7 @@ Set public build variables in **Workers Builds → Build variables and secrets**
 | `NEXT_PUBLIC_SUPABASE_URL` | Same project URL as the build variable |
 | `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | Same publishable key as the build variable |
 | `TURNSTILE_ALLOWED_HOSTNAMES` | Exact hostname(s), comma-separated, no scheme or path |
+| `WEBSITE_TO_CRM_URL` | `https://yzhtisfmlowkcvavgsxd.supabase.co/functions/v1/website-lead-intake` |
 
 **Worker runtime secrets:**
 
@@ -49,8 +50,26 @@ Set public build variables in **Workers Builds → Build variables and secrets**
 | `RESEND_API_KEY` | Resend API key used only by server routes for lead alerts |
 | `RESEND_FROM_EMAIL` | Verified sender address in your Resend domain |
 | `LEAD_NOTIFICATION_EMAIL` | Owner notification destination; defaults to `aalphanation@gmail.com` |
+| `WEBSITE_TO_CRM_SECRET` | Shared HMAC secret used only by the website server to sign CRM lead submissions; the same value is stored in the CRM Edge Function |
+| `LEAD_SYNC_CRON_SECRET` | Shared bearer secret used by the scheduled retry Worker and the private website retry endpoint |
 
 Never use a `NEXT_PUBLIC_` prefix for any secret. Email alerts require a verified Resend sender and the three email variables above. Customer requests remain visible in the secure admin panel even when email delivery is not configured. Do not paste secrets into GitHub, source files, chat, or screenshots. The secret key is not required during the Next.js browser bundle build; it is used only by server routes at runtime.
+
+## 2A. Website-to-CRM lead delivery
+
+The website stores new inquiries and appointment requests first, then signs a server-to-server request to the CRM Edge Function. The CRM verifies the HMAC timestamp and signature, validates the exact contact-consent wording, separately validates optional referral-sharing consent, and records the website submission UUID to prevent duplicates. A visitor can submit without referral consent; that request remains in the internal CRM but is not eligible for partner handoff. A submission is marked `intake_complete` only when its basic campaign/contact/state/referral-consent fields pass validation and a current verified agent record matches the state and required line of authority. If no matching verified agent exists, the lead is stored with `agent_assignment_status=needs_human_review`. Medicare, ACA, debt-settlement and solar requests remain in human compliance review. This does not determine insurance eligibility or qualify a person for coverage.
+
+The website's `crm_sync_status` fields form a pending outbox. If CRM delivery is temporarily unavailable, the website keeps the request and the scheduled `alpha-nation-lead-sync-retry` Worker calls the private retry route every five minutes. Historical website records are `not_applicable` and are not bulk-imported. The required contact checkbox is separate from the optional referral checkbox; marketing consent remains false and no automated marketing calls or texts are authorized by either checkbox.
+
+Before enabling production delivery:
+1. Apply the CRM and Website lead-sync migrations.
+2. Deploy `website-lead-intake` in the CRM project with platform JWT verification disabled; the function validates the HMAC signature itself.
+3. Set `WEBSITE_TO_CRM_SECRET` in the CRM Edge Function.
+4. Set the same `WEBSITE_TO_CRM_SECRET` and `LEAD_SYNC_CRON_SECRET` on the `alpha-ins` Worker.
+5. Set the retry URL and matching `LEAD_SYNC_CRON_SECRET` on the retry Worker as documented in `lead-sync-worker/README.md`.
+6. Verify a consented synthetic test lead and its CRM idempotency before enabling real traffic.
+
+`WEBSITE_TO_CRM_URL` is a non-secret runtime variable. Secret values must be configured in Cloudflare and Supabase secret managers; do not place them in this repository or chat.
 
 ## 3. Supabase setup
 
