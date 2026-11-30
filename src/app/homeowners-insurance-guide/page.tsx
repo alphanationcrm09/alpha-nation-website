@@ -3,7 +3,7 @@ import Link from "next/link";
 import { PageHero } from "@/components/SiteShell";
 
 export const metadata: Metadata = {
-  title: "Homeowners Insurance Coverage Guide: Limits, Deductibles & Exclusions | Alpha Nation",
+  title: "Homeowners Insurance Coverage Guide | Alpha Nation",
   description: "Learn how homeowners insurance works, including dwelling coverage, personal property, liability, deductibles, replacement cost and common exclusions in the U.S.",
   alternates: { canonical: "/homeowners-insurance-guide" },
 };
