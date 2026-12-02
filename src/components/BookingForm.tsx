@@ -2,7 +2,7 @@
 import {useEffect,useState} from "react";
 import TurnstileChallenge from "@/components/TurnstileChallenge";
 type StateOption={state_code:string;state_name:string};
-const products=["Final Expense","Term Life Insurance","Whole Life Insurance","Mortgage Protection","Auto Insurance","Health Insurance","Medicare","ACA Health Insurance","Home Insurance","Credit Repair","Debt Relief"];
+const products=["Life Insurance","Final Expense","Home Insurance","Mortgage Protection","Term Life Insurance","Whole Life Insurance","Auto Insurance","ACA Health Insurance","Medicare","Solar","Debt Settlement"];
 const productsRequiringCoverage=["Final Expense","Term Life Insurance","Whole Life Insurance","Mortgage Protection"];
 const localDateValue=()=>{const now=new Date();now.setMinutes(now.getMinutes()-now.getTimezoneOffset());return now.toISOString().slice(0,10);};
 export function BookingForm(){
@@ -21,7 +21,7 @@ export function BookingForm(){
     residentialAddress:String(fields.get("address")||"").trim(),phone:String(fields.get("phone")||"").trim(),email:String(fields.get("email")||"").trim(),
     stateCode:state,zipCode:String(fields.get("zip")||"").trim(),city:String(fields.get("city")||"").trim(),
     insuranceType,coverageAmount:requiresCoverage?Number(fields.get("coverage")):null,
-    preferredDate:date,preferredTime:slot,source,contactConsent:true,timeZone:Intl.DateTimeFormat().resolvedOptions().timeZone,
+    preferredDate:date,preferredTime:slot,source,contactConsent:true,referralConsent:Boolean(fields.get("referralConsent")),timeZone:Intl.DateTimeFormat().resolvedOptions().timeZone,
     website:String(fields.get("faxNumber")||""),turnstileToken
    })});
    const result=await response.json().catch(()=>({error:"We could not submit your request. Please try again."}));
@@ -55,7 +55,7 @@ export function BookingForm(){
    <label>How did you hear about us?<select name="source" value={source} onChange={e=>setSource(e.target.value)}>{["Google Search","Facebook","Instagram","Referral","Advertisement","Phone Call","Other"].map(s=><option key={s}>{s}</option>)}</select></label>
   </div>
   <div className="form-honeypot" aria-hidden="true"><label>Leave this field empty<input name="faxNumber" type="text" tabIndex={-1} autoComplete="new-password" /></label></div>
-  <div className="consent-panel"><p><b>Appointment contact consent</b></p><label className="consent-check"><input name="consent" type="checkbox" required/> I ask Alpha Nation to contact me by phone or email about this appointment request using the details I provided. This is not consent to unrelated marketing or automated marketing calls or text messages.</label></div>
+  <div className="consent-panel"><p><b>Appointment contact consent</b></p><label className="consent-check"><input name="consent" type="checkbox" required/> I ask Alpha Nation to contact me by phone or email about this appointment request using the details I provided. This is not consent to unrelated marketing or automated marketing calls or text messages.</label><label className="consent-check"><input name="referralConsent" type="checkbox"/> Optional: I agree Alpha Nation may share my contact details and appointment request with a participating licensed professional, agency, or service provider so they can contact me by phone or email about this appointment request. This does not authorize unrelated marketing or automated marketing calls or text messages.</label></div>
   <TurnstileChallenge action="appointment" theme="dark" onToken={setTurnstileToken} />
   <p className="form-notice">Appointment requests are accepted only in states currently marked active. Requests are subject to licensing, service eligibility, and agent availability. Your preferred date and time are not confirmed until our team contacts you. We’ll discuss beneficiary details if you decide to explore an application. Do not enter medical or health details here.</p>
   <button className="button" type="submit" disabled={busy}>{busy?"Submitting…":"Request appointment"}</button>

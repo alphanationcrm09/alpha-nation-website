@@ -1,8 +1,10 @@
+import { randomUUID } from "node:crypto";
 import { NextRequest, NextResponse } from "next/server";
 import {
   cleanText, consumeRateLimit, getPrivilegedSubmissionClient, isPublicSubmissionConfigured, readJsonObject,
   validEmail, validPhone, verifyTurnstileDetailed, sendOwnerNotification, isActiveServiceState, createSubmissionFingerprint,
 } from "@/lib/public-submission";
+import { createWebsiteLeadPayload, deliverWebsiteLeadToCrm, findEligibleReferralAgent } from "@/lib/lead-sync";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -45,7 +47,7 @@ export async function POST(request: NextRequest) {
   const source = cleanText(body.source, 40) || "Website";
   const customer_timezone = cleanText(body.timeZone, 80);
 
-  const validProducts = new Set(["Final Expense","Term Life Insurance","Whole Life Insurance","Mortgage Protection","Auto Insurance","Health Insurance","Medicare","ACA Health Insurance","Home Insurance","Credit Repair","Debt Relief"]);
+  const validProducts = new Set(["Life Insurance","Final Expense","Home Insurance","Mortgage Protection","Term Life Insurance","Whole Life Insurance","Auto Insurance","ACA Health Insurance","Medicare","Solar","Debt Settlement","Health Insurance","Credit Repair","Debt Relief"]);
   const productsRequiringCoverage = new Set(["Final Expense","Term Life Insurance","Whole Life Insurance","Mortgage Protection"]);
   const requiresCoverage = productsRequiringCoverage.has(insurance_type);
   const coverage_amount = requiresCoverage ? Number(body.coverageAmount) : null;
@@ -87,20 +89,42 @@ export async function POST(request: NextRequest) {
     full_name, residential_address, beneficiary_name: beneficiary_name || "", beneficiary_relationship: beneficiary_relationship || "", coverage_amount: coverage_amount === null ? "" : String(coverage_amount),
     phone, email: email || "", state_code, zip_code, city, insurance_type, preferred_date, preferred_time, customer_timezone,
   });
-  const { error } = await client.from("appointments").insert({
+  const crm_sync_submission_id = randomUUID();
+  const contact_consent_text = "I ask Alpha Nation to contact me by phone or email about this appointment request using the details I provided. This is not consent to unrelated marketing or automated marketing calls or text messages.";
+  const referral_consent = body.referralConsent === true;
+  const referral_consent_text = referral_consent ? "Optional: I agree Alpha Nation may share my contact details and appointment request with a participating licensed professional, agency, or service provider so they can contact me by phone or email about this appointment request. This does not authorize unrelated marketing or automated marketing calls or text messages." : null;
+  const referral_consent_at = referral_consent ? new Date().toISOString() : null;
+  const referral_consent_source = referral_consent ? "public_appointment_form" : null;
+  const { data: stored, error } = await client.from("appointments").insert({
     full_name, legal_first_name, legal_last_name, residential_address, beneficiary_name,
     beneficiary_relationship, coverage_amount, phone, email, state_code, zip_code, city, insurance_type,
-    preferred_date, preferred_time, customer_timezone, source, contact_consent: true,
+    preferred_date, preferred_time, customer_timezone, source, contact_consent: true, contact_consent_text,
+    referral_consent, referral_consent_text, referral_consent_at, referral_consent_source,
     marketing_consent: false, application_consent: false, status: "new",
-    submission_fingerprint,
-  });
+    submission_fingerprint, crm_sync_submission_id, crm_sync_status: "pending", crm_sync_attempts: 0,
+  }).select("id,created_at").single();
   if (error?.code === "23505" && submission_fingerprint) {
     return NextResponse.json({ ok: true, duplicate: true }, { headers: { "Cache-Control": "no-store" } });
   }
-  if (error) {
-    console.error("Appointment insert failed", { code: error.code });
-    return NextResponse.json({ error: "We could not submit your request. Please try again.", diagnosticCode: error.code || "UNKNOWN" }, { status: 500, headers: { "Cache-Control": "no-store" } });
+  if (error || !stored) {
+    console.error("Appointment insert failed", { code: error?.code || "NO_ROW" });
+    return NextResponse.json({ error: "We could not submit your request. Please try again.", diagnosticCode: error?.code || "UNKNOWN" }, { status: 500, headers: { "Cache-Control": "no-store" } });
   }
   await sendOwnerNotification("appointment", `New appointment request for ${insurance_type}, ${state_code}, preferred date ${preferred_date}.`);
+  const assignedAgent = await findEligibleReferralAgent(client, insurance_type, state_code || "", referral_consent, String(stored.id));
+  const delivery = await deliverWebsiteLeadToCrm(createWebsiteLeadPayload({
+    submissionId: crm_sync_submission_id, fullName: full_name, phone, email, stateCode: state_code,
+    zipCode: zip_code, city, campaign: insurance_type, kind: "appointment", consentText: contact_consent_text,
+    consentAt: String(stored.created_at || new Date().toISOString()),
+    referralConsent: referral_consent, referralConsentAt: referral_consent_at,
+    referralConsentText: referral_consent_text, referralConsentSource: referral_consent_source,
+    assignedAgent,
+  }));
+  await client.from("appointments").update({
+    crm_sync_status: delivery.status,
+    crm_sync_last_error: delivery.status === "pending" ? delivery.errorCode : null,
+    crm_sync_attempts: 1,
+    crm_sync_updated_at: new Date().toISOString(),
+  }).eq("id", stored.id);
   return NextResponse.json({ ok: true }, { headers: { "Cache-Control": "no-store" } });
 }

@@ -1,0 +1,16 @@
+{
+  "$schema": "../node_modules/wrangler/config-schema.json",
+  "name": "alpha-nation-lead-sync-retry",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-11-30",
+  "workers_dev": true,
+  "vars": {
+    "WEBSITE_LEAD_SYNC_RETRY_URL": "https://alpha-ins.aalphanation.workers.dev/api/internal/lead-sync/retry"
+  },
+  "observability": {
+    "enabled": true
+  },
+  "triggers": {
+    "crons": ["*/5 * * * *"]
+  }
+}

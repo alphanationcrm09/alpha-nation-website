@@ -5,7 +5,7 @@ import { useEffect, useState } from "react";
 import { AlphaLogo } from "@/components/AlphaLogo";
 
 const links = [
-  ["/life-insurance", "Insurance"],
+  ["/services", "Services"],
   ["/home-insurance", "Home Insurance"],
   ["/how-it-works", "How It Works"],
   ["/carriers", "Carriers"],

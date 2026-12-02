@@ -153,3 +153,44 @@ This section supersedes any conflicting earlier status statements in this histor
 7. Obtain business/legal approval for the privacy and terms disclosures, including retention, referral sharing, legal operator/contact details, and applicable telemarketing consent language.
 
 **Release decision: NOT READY.** The source build previously passed, and the owner TOTP factor is verified, but the Cloudflare build, current security warning, latest-commit CI, legal approval, and live acceptance tests are not yet verified.
+
+## Current verification addendum — 2 December 2026
+
+This addendum supersedes earlier deployment-status statements where they conflict. It records checks performed against the live Workers, both Supabase projects, and the connected Windows machine.
+
+### Production website and CRM intake
+
+- Main website Worker `alpha-ins` is deployed and returns HTTP 200 for the homepage and appointment page.
+- Public configuration returns a Turnstile site key. Invalid Turnstile tokens were rejected with HTTP 403 by both `/api/inquiries` and `/api/appointments`; these negative tests did not create records.
+- `/api/states` returns 50 U.S. states. The website database has 51 active service-state records.
+- HSTS, X-Content-Type-Options, X-Frame-Options, Referrer-Policy and Permissions-Policy headers are present. CSP remains Report-Only and is not represented as enforced.
+- Website database aggregate: 5 inquiries and 3 appointments are marked `synced`; 4 historical rows in each table are `not_applicable`; no rows are pending.
+- CRM database aggregate: 6 website leads were created and 2 website requests were linked to existing leads.
+- CRM Edge Function `website-lead-intake` is active at version 8. It verifies the HMAC signature, validates required contact consent, keeps referral consent separate, and does not accept browser-supplied agent assignment. New leads remain unassigned; sales qualification is performed by the team on the follow-up call.
+- Website agent and agent-license tables have RLS enabled; their management policy requires an active owner/admin session with AAL2.
+- The retry Worker `alpha-nation-lead-sync-retry` is deployed, has its five-minute Cron configured, has its required secret configured, and its public health endpoint responds. Main Worker secret names for CRM sync, Turnstile and Supabase are present.
+- No dummy or synthetic customer leads were inserted into production during this verification. Existing synced records demonstrate prior production delivery, but a new successful browser submission was not created during this review.
+
+### AI Headquarters and local runtime
+
+- Cloudflare Worker `alpha-nation-ai-hq` has an active deployment and redirects unauthenticated requests to Cloudflare Access.
+- Local model `qwen2.5:3b` is available. The authenticated local bridge reports 8 registered agents and active automation.
+- Local bridge is bound to loopback port 8765. Wrong-origin requests return HTTP 403 and requests without the bearer token return HTTP 401. The token file ACL is limited to SYSTEM and the Windows user.
+- One stale duplicate bridge process was stopped; the scheduled bridge listener remains active.
+- The local automation daemon and scheduled tasks are active. Daily and SEO report endpoints are available. The latest SEO audit checked 30 pages: all returned HTTP 200, with five non-blocking metadata-length warnings.
+- The local runtime has external side effects disabled: no public publishing, CRM writes, customer messages, payments, policy changes or paid spend.
+- Cloud AI HQ task register contains 2 tasks and 4 audit events (2 created, 1 approved, 1 rejected). No task has execution enabled.
+- Website source checks on the connected machine: TypeScript passed; ESLint completed with 0 errors and 41 warnings; `git diff --check` passed; the Cloudflare OpenNext production build completed successfully. Full `npm audit` now reports 0 vulnerabilities after compatible `terser` and `ws` overrides; the production-only audit also reports 0. A direct Ollama inference returned the expected model response. AI HQ tests previously passed 118/118, and the CRM intake function passed Deno type and formatting checks.
+
+### Remaining release and security gates
+
+- Supabase Security Advisor still reports leaked-password protection disabled in both projects. Enable it in the Supabase Auth settings before treating the account security review as complete.
+- The CRM project also contains public `salon_*` SECURITY DEFINER functions. These appear unrelated to Alpha Nation CRM and were not changed because they may belong to another application. Review ownership and intended public access before revoking them. CRM policy and payout functions inspected in this review contain `can_crm` or `is_admin_or_owner` checks.
+- Website advisor also reports four multiple-permissive-policy performance warnings. These were not changed because the policies serve distinct customer/staff access paths and require a policy-by-policy review.
+- Resend has no verified sending domain. Owner email alerts are therefore not configured; website requests remain visible in the admin system and CRM. A domain owned by Alpha Nation must be verified before enabling transactional email.
+- Privacy, terms, referral and telemarketing consent wording still requires business/legal approval. Technical checks do not constitute legal approval.
+- Owner TOTP factor is present in Auth, but a fresh end-to-end browser login/MFA acceptance test was not performed in this review.
+- CSP remains Report-Only pending a compatibility review with Turnstile and all live routes.
+- Backup restoration, mobile-browser acceptance and a successful new live form submission were not tested in this review.
+
+**Current decision:** The website-to-CRM lead pipeline and local AI HQ runtime are operational based on the checks above. Do not describe the entire business system as fully launch-cleared until the remaining security, legal, email-domain and browser acceptance gates are resolved.

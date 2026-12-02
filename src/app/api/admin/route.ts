@@ -16,7 +16,7 @@ async function authorize() {
   const claims = data?.claims;
   if (error || !claims?.sub) return null;
   const { data: role, error: roleError } = await supabase.from("staff_roles").select("role,active").eq("user_id", claims.sub).maybeSingle();
-  if (roleError || !role || role.active !== true) return null;
+  if (roleError || !role || role.active !== true || !["owner", "admin"].includes(String(role.role))) return null;
   const { data: assurance } = await supabase.auth.mfa.getAuthenticatorAssuranceLevel();
   if (assurance?.currentLevel !== "aal2") return null;
   return { supabase, claims, role };
@@ -137,8 +137,13 @@ export async function POST(request: NextRequest) {
       const npn = typeof body.npn === "string" ? body.npn.trim().slice(0, 40) : "";
       const licenseNumber = typeof body.licenseNumber === "string" ? body.licenseNumber.trim().slice(0, 80) : "";
       const expiresAt = typeof body.expiresAt === "string" && /^\d{4}-\d{2}-\d{2}$/.test(body.expiresAt) ? body.expiresAt : null;
+      const allowedLines = new Set(["life", "health", "property_casualty", "personal_lines"]);
+      const linesOfAuthority = Array.isArray(body.linesOfAuthority)
+        ? [...new Set(body.linesOfAuthority.filter((line: unknown): line is string => typeof line === "string" && allowedLines.has(line)))]
+        : [];
       if (!uuid.test(agentId) || !stateCodes.has(stateCode)) return fail("Select an agent and a valid state.");
-      const { error } = await db.from("agent_licenses").insert({ agent_id: agentId, state_code: stateCode, npn: npn || null, license_number: licenseNumber || null, expires_at: expiresAt, verification_status: "unverified" });
+      if (!linesOfAuthority.length) return fail("Select at least one line of authority verified on the state license record.");
+      const { error } = await db.from("agent_licenses").insert({ agent_id: agentId, state_code: stateCode, npn: npn || null, license_number: licenseNumber || null, expires_at: expiresAt, lines_of_authority: linesOfAuthority, verification_status: "unverified" });
       if (error) return fail("License record could not be saved. Check for an existing record.", 400);
       return NextResponse.json({ ok: true }, { headers: { "Cache-Control": "no-store" } });
     }
@@ -183,9 +188,9 @@ export async function PATCH(request: NextRequest) {
         const { data: agent, error: agentError } = await db.from("agents").select("states").eq("id", id).maybeSingle();
         if (agentError || !agent) return fail("Agent record not found.", 404);
         const today = new Date().toISOString().slice(0, 10);
-        const { data: verified, error: licenseError } = await db.from("agent_licenses").select("state_code,expires_at").eq("agent_id", id).eq("verification_status", "verified").gte("expires_at", today);
+        const { data: verified, error: licenseError } = await db.from("agent_licenses").select("state_code,expires_at,lines_of_authority").eq("agent_id", id).eq("verification_status", "verified").gte("expires_at", today);
         if (licenseError) return fail("Could not verify agent license records.", 500);
-        const licensed = new Set((verified || []).map((row) => row.state_code));
+        const licensed = new Set((verified || []).filter((row) => Array.isArray(row.lines_of_authority) && row.lines_of_authority.length > 0).map((row) => row.state_code));
         const missing = (agent.states || []).filter((state: string) => !licensed.has(state));
         if (!agent.states?.length || missing.length) return fail(`Cannot activate this agent. Verified license records are missing for: ${missing.join(", ") || "all assigned states"}.`);
       }
@@ -198,9 +203,9 @@ export async function PATCH(request: NextRequest) {
       const status = typeof body.status === "string" ? body.status : "";
       if (!licenseStatuses.has(status)) return fail("Invalid license verification status.");
       if (status === "verified") {
-        const { data: license, error } = await db.from("agent_licenses").select("npn,license_number,expires_at").eq("id", id).maybeSingle();
+        const { data: license, error } = await db.from("agent_licenses").select("npn,license_number,expires_at,lines_of_authority").eq("id", id).maybeSingle();
         if (error || !license) return fail("License record not found.", 404);
-        if (!license.npn || !license.license_number || !license.expires_at) return fail("Enter the NPN, license number and expiry date before marking this record verified.");
+        if (!license.npn || !license.license_number || !license.expires_at || !Array.isArray(license.lines_of_authority) || license.lines_of_authority.length === 0) return fail("Enter the NPN, license number, expiry date and verified line of authority before marking this record verified.");
         if (license.expires_at < new Date().toISOString().slice(0, 10)) return fail("This license has expired and cannot be marked verified.");
       }
       const { error } = await db.from("agent_licenses").update({ verification_status: status, verified_at: status === "verified" ? new Date().toISOString() : null }).eq("id", id);
