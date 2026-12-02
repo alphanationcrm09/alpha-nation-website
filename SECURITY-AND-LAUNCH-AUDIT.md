@@ -184,6 +184,7 @@ This addendum supersedes earlier deployment-status statements where they conflic
 
 ### Remaining release and security gates
 
+- Supabase Advisor critical-severity checks returned zero critical findings in both projects; warning-level findings remain.
 - Supabase Security Advisor still reports leaked-password protection disabled in both projects. Enable it in the Supabase Auth settings before treating the account security review as complete.
 - The CRM project also contains public `salon_*` SECURITY DEFINER functions. These appear unrelated to Alpha Nation CRM and were not changed because they may belong to another application. Review ownership and intended public access before revoking them. CRM policy and payout functions inspected in this review contain `can_crm` or `is_admin_or_owner` checks.
 - Website advisor also reports four multiple-permissive-policy performance warnings. These were not changed because the policies serve distinct customer/staff access paths and require a policy-by-policy review.
