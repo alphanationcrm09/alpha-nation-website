@@ -1,10 +1,13 @@
-﻿name: Website build
+name: Website build
 
 on:
-  pull_request:
-    branches: [main]
   push:
-    branches: [main]
+    branches:
+      - "**"
+  pull_request:
+    branches:
+      - main
+  workflow_dispatch:
 
 permissions:
   contents: read
@@ -25,4 +28,3 @@ jobs:
         run: npm ci
       - name: Build OpenNext runtime
         run: npm run build
-
