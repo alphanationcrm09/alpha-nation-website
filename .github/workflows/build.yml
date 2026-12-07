@@ -1,4 +1,4 @@
-name: Website build
+﻿name: Website build
 
 on:
   pull_request:
@@ -25,3 +25,4 @@ jobs:
         run: npm ci
       - name: Build OpenNext runtime
         run: npm run build
+
