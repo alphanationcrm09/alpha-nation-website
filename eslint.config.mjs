@@ -17,6 +17,7 @@ export default defineConfig([
     ".next/**",
     ".open-next/**",
     "out/**",
+    "static-site/**",
     "build/**",
     "next-env.d.ts",
   ]),
