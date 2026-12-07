@@ -5,6 +5,7 @@ initOpenNextCloudflareForDev();
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   output: "standalone",
+  trailingSlash: true,
   poweredByHeader: false,
   reactStrictMode: true,
   async headers() {
