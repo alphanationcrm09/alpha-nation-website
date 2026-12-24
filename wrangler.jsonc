@@ -20,7 +20,11 @@
       "/api",
       "/api/*",
       "/auth",
-      "/auth/*"
+      "/auth/*",
+      "/customer",
+      "/customer/*",
+      "/set-password",
+      "/set-password/*"
     ],
     "html_handling": "auto-trailing-slash",
     "not_found_handling": "404-page"
