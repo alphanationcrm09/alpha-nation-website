@@ -8,6 +8,9 @@ const solutions = [
   { title: "Term Life", text: "Explore coverage for a set period, often while raising a family or paying down a mortgage.", href: "/term-life", number: "03" },
   { title: "Whole Life", text: "Learn about lifelong coverage, premiums, cash value and the details to review.", href: "/whole-life", number: "04" },
   { title: "Home Insurance", text: "Understand homeowners coverage for your property, belongings and personal liability.", href: "/home-insurance", number: "05" },
+  { title: "Medicare", text: "Understand Medicare coverage paths and what to compare before choosing a plan.", href: "/medicare", number: "06" },
+  { title: "ACA Health Insurance", text: "Review Marketplace coverage, enrollment timing and plan details.", href: "/aca-health-insurance", number: "07" },
+  { title: "Auto Insurance", text: "Understand liability, collision, comprehensive coverage and deductibles.", href: "/auto-insurance", number: "08" },
 ];
 
 const planningTools = [
