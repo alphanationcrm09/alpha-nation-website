@@ -3,7 +3,7 @@ import Link from "next/link";
 import {PageHero} from "@/components/SiteShell";
 
 export const metadata:Metadata={
-  title:"Life, Burial & Home Insurance FAQs in the U.S. | Alpha Nation",
+  title:"U.S. Insurance FAQs | Alpha Nation",
   description:"Find answers to common U.S. questions about life insurance costs, term and whole life, final expense waiting periods, homeowners coverage, deductibles, claims and applications.",
   alternates:{canonical:"/faq"}
 };
