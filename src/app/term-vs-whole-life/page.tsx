@@ -3,7 +3,7 @@ import Link from "next/link";
 import { PageHero } from "@/components/SiteShell";
 
 export const metadata: Metadata = {
-  title: "Term vs. Whole Life Insurance: Key Differences | Alpha Nation",
+  title: "Term vs Whole Life Insurance | Alpha Nation",
   description: "Compare term and whole life insurance in the U.S., including coverage duration, premiums, cash value and questions to ask before applying.",
   alternates: { canonical: "/term-vs-whole-life" },
 };
