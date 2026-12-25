@@ -3,7 +3,7 @@ import Link from "next/link";
 import { PageHero } from "@/components/SiteShell";
 
 export const metadata: Metadata = {
-  title: "About Alpha Nation | Insurance Information for U.S. Consumers",
+  title: "About Alpha Nation | U.S. Insurance Info",
   description:
     "Learn what the Alpha Nation website provides, how insurance inquiries are handled and what to verify before speaking with an insurance professional.",
   alternates: { canonical: "/about" },
