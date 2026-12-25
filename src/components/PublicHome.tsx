@@ -17,6 +17,9 @@ const planningTools = [
   ["Burial insurance costs", "Understand the factors that influence final expense and burial insurance premiums.", "/burial-insurance-cost"],
   ["Term vs. whole life", "Compare coverage duration, premiums, cash value and policy features.", "/term-vs-whole-life"],
   ["Homeowners insurance guide", "Review coverage limits, deductibles, exclusions and replacement cost.", "/homeowners-insurance-guide"],
+  ["Final expense questions checklist", "Review policy terms and questions to ask before comparing final expense coverage.", "/insurance-guides/final-expense-insurance-questions"],
+  ["Medicare review questions", "Use a practical checklist to compare Medicare information and verify written details.", "/insurance-guides/questions-to-ask-when-reviewing-medicare"],
+  ["ACA review questions", "Review ACA plan information, compare written terms and confirm important details.", "/insurance-guides/questions-to-ask-when-reviewing-aca-health-insurance"],
 ];
 
 export default function PublicHome() {
