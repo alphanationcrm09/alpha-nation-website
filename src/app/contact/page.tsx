@@ -6,7 +6,7 @@ import InquiryForm from "@/components/InquiryForm";
 export const metadata: Metadata = {
   title: "Contact Alpha Nation | U.S. Insurance Information Requests",
   description:
-    "Contact Alpha Nation with questions about life, final expense or home insurance information. Submit a U.S. inquiry and request a follow-up about options in your state.",
+    "Contact Alpha Nation with questions about life, final expense or home insurance. Request follow-up about options available in your state.",
   alternates: { canonical: "/contact" },
 };
 
